@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solar Cross Calendar</title>
+</head>
+<body style="margin:0;background:#161e2c">
+<section id="solar-cross-preview" aria-label="Solar Cross Calendar landing page">
+  <canvas class="sky-background" aria-hidden="true"></canvas>
+  <header><span>Solar Cross Calendar</span><span id="sc-year-title"></span></header>
+  <main>
+    <figure aria-label="Circular calendar with one wedge per counted day">
+      <canvas class="wheel" width="520" height="520" aria-label="Select a day on the circular calendar, or use the date controls below."></canvas>
+      <figcaption>
+        <span><b class="moon-key">○</b> New Moon</span>
+        <span><b class="moon-key">●</b> Full Moon</span>
+        <span><b class="event-key">◆</b> Eclipse</span>
+        <span><b>•</b> Day Out of Time</span>
+        <span><b class="season-key">✦</b> Equinox / solstice</span>
+        <span><i class="position-key event-key" aria-hidden="true"></i> Sun</span>
+        <span><i class="position-key moon-key" aria-hidden="true"></i> Moon</span>
+      </figcaption>
+    </figure>
+    <aside class="details" aria-label="Date and sky readings">
+    <section class="playback" aria-labelledby="sc-playback-title">
+      <div class="playback-heading">
+        <h2 id="sc-playback-title">Date playback</h2>
+        <div class="playback-speed">
+          <select id="sc-playback-rate" aria-label="Playback speed in days per second">
+            <option value="1">1 day/sec</option>
+            <option value="2">2 days/sec</option>
+            <option value="4" selected>4 days/sec</option>
+            <option value="8">8 days/sec</option>
+            <option value="16">16 days/sec</option>
+            <option value="32">32 days/sec</option>
+            <option value="64">64 days/sec</option>
+          </select>
+        </div>
+        <span id="sc-playback-status" role="status"></span>
+      </div>
+      <div class="playback-buttons">
+        <button type="button" id="sc-step-back" title="Previous day" aria-label="Previous day">|◀</button>
+        <button type="button" id="sc-play-back" title="Play backward" aria-label="Play backward" aria-pressed="false">◀</button>
+        <button type="button" id="sc-pause" title="Pause" aria-label="Pause">Ⅱ</button>
+        <button type="button" id="sc-play-forward" title="Play forward" aria-label="Play forward" aria-pressed="false">▶</button>
+        <button type="button" id="sc-step-forward" title="Next day" aria-label="Next day">▶|</button>
+      </div>
+    </section>
+    <div class="dates">
+      <section class="date-card" aria-labelledby="sc-label">
+        <label id="sc-label" for="sc-period">Solar Cross date</label>
+        <strong id="sc-solar-summary"></strong>
+        <div class="fields">
+          <select id="sc-year" aria-label="Solar Cross year"></select>
+          <select id="sc-period" aria-label="Solar Cross month or gateway"></select>
+          <select id="sc-day" aria-label="Solar Cross day"></select>
+        </div>
+      </section>
+      <section class="date-card" aria-labelledby="sc-greg-label">
+        <label id="sc-greg-label" for="sc-gregorian">Gregorian date</label>
+        <strong id="sc-greg-summary"></strong>
+        <div class="fields">
+          <input id="sc-gregorian" type="date">
+        </div>
+      </section>
+    </div>
+    <p id="sc-error" role="alert" hidden></p>
+    <section class="day-card" aria-live="polite" aria-labelledby="sc-sky-label">
+      <h2 id="sc-sky-label">Sky on this date</h2>
+      <div id="sc-events"></div>
+      <div class="solar-readings">
+        <dl>
+          <div><dt>Tropical Sun</dt><dd id="sc-sun"></dd></div>
+          <div><dt>Season progress</dt><dd id="sc-season-progress"></dd></div>
+          <div><dt>Equinoxes and solstices</dt><dd id="sc-season-previous"></dd><dd id="sc-season-next"></dd></div>
+        </dl>
+        <p class="reading">Solar reading and event distances at 12:00 UTC.</p>
+      </div>
+      <div class="lunar-readings">
+      <dl>
+        <div><dt>Moon phase</dt><dd id="sc-phase"></dd></div>
+        <div><dt>Illumination</dt><dd id="sc-lit"></dd></div>
+        <div><dt>Tropical Moon</dt><dd id="sc-zodiac"></dd></div>
+      </dl>
+      <p class="reading" id="sc-reading"></p>
+      </div>
+    </section>
+    </aside>
+  </main>
+  <script type="application/json" class="sc-data">__CALENDAR_DATA__</script>
+</section>
+<style>
+  #solar-cross-preview {
+    position:relative; isolation:isolate; overflow:hidden; min-height:100svh;
+    color:#f0f2f5; background:radial-gradient(ellipse 85% 34% at 50% 104%,#f58138 0%,#a44932 20%,#512e3c 45%,transparent 100%),linear-gradient(#101827,#17263b 72%,#27283a);
+    font:14px/1.35 "Avenir Next",Avenir,system-ui,sans-serif; color-scheme:dark;
+  }
+  #solar-cross-preview * {box-sizing:border-box}
+  #solar-cross-preview .sky-background {position:absolute; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none}
+  #solar-cross-preview header {display:flex; justify-content:space-between; gap:16px; margin:0 clamp(16px,3vw,48px); padding:14px 0 10px; border-bottom:1px solid #53678080; letter-spacing:.13em; text-transform:uppercase; font-size:14px; font-weight:600}
+  #solar-cross-preview header span:last-child {color:#c0cfe2}
+  #solar-cross-preview main {display:grid; grid-template-columns:minmax(0,1fr) minmax(320px,440px); align-items:start; gap:clamp(12px,2vw,30px); width:min(100%,1540px); margin:auto; padding:0 clamp(12px,3vw,30px) 12px}
+  #solar-cross-preview figure {width:min(100%,1000px,max(450px,calc(100svh - 100px))); margin:0 auto}
+  #solar-cross-preview .wheel {display:block; width:100%; height:auto; aspect-ratio:1; cursor:crosshair}
+  #solar-cross-preview figcaption {display:flex; flex-wrap:wrap; justify-content:center; gap:2px 12px; color:#d9e1ec; font-size:11px; text-align:center}
+  #solar-cross-preview figcaption span {white-space:nowrap}
+  #solar-cross-preview .moon-key {color:#a9d9ff}
+  #solar-cross-preview .event-key {color:#f4cf80}
+  #solar-cross-preview .season-key {color:#c6e5c2}
+  #solar-cross-preview .position-key {display:inline-block; width:11px; border-top:2px solid currentColor; transform:rotate(-28deg); vertical-align:middle}
+  #solar-cross-preview .details {margin-top:clamp(18px,5svh,52px)}
+  #solar-cross-preview .playback {margin-bottom:8px; padding:9px 11px; background:#182535ed; border:1px solid #52657c; border-radius:8px}
+  #solar-cross-preview .playback-heading {display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:6px; margin-bottom:6px}
+  #solar-cross-preview .playback h2 {font-size:13px; margin:0}
+  #solar-cross-preview #sc-playback-status {font-size:11px; color:#bdcadd; text-align:right}
+  #solar-cross-preview .playback-speed select {font-size:12px; min-height:29px}
+  #solar-cross-preview .playback-buttons {display:grid; grid-template-columns:repeat(5,1fr); gap:5px}
+  #solar-cross-preview .playback-buttons button {min-height:34px; background:#111d2b; border:1px solid #52657c; border-radius:5px; color:#f0f2f5; cursor:pointer; font:600 13px system-ui}
+  #solar-cross-preview .playback-buttons button:hover,#solar-cross-preview .playback-buttons button[aria-pressed="true"] {background:#304562; border-color:#a9d9ff}
+  #solar-cross-preview .playback-buttons button:focus-visible {outline:2px solid #f4cf80; outline-offset:2px}
+  #solar-cross-preview .dates {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
+  #solar-cross-preview .date-card,#solar-cross-preview .day-card {background:#182535ed; border:1px solid #52657c; border-radius:8px; padding:11px}
+  #solar-cross-preview .date-card {aspect-ratio:1; display:flex; flex-direction:column; justify-content:center}
+  #solar-cross-preview .date-card>label {display:block; color:#b9c9db; font-size:12px}
+  #solar-cross-preview .date-card>strong {display:block; font-weight:600; margin:4px 0 8px; font-size:13px; font-variant-numeric:tabular-nums}
+  #solar-cross-preview .fields {display:flex; flex-wrap:wrap; gap:4px}
+  #solar-cross-preview select,#solar-cross-preview input {min-width:0; max-width:100%; border:1px solid #52657c; background:#111d2b; color:#f0f2f5; border-radius:5px; font:inherit; font-size:12px; min-height:29px; padding:3px 4px}
+  #solar-cross-preview #sc-period {flex:1}
+  #solar-cross-preview #sc-year {flex-basis:100%}
+  #solar-cross-preview .day-card {margin-top:8px; font-size:12px}
+  #solar-cross-preview h2 {font-size:16px; margin:0 0 8px; font-weight:600}
+  #solar-cross-preview dl {display:grid; grid-template-columns:1fr 1fr 1.45fr; gap:7px; margin:0}
+  #solar-cross-preview dt,#solar-cross-preview .reading {color:#bdcadd; font-size:11px}
+  #solar-cross-preview .lunar-readings {border-top:1px solid #52657c; margin-top:8px; padding-top:8px}
+  #solar-cross-preview dd {margin:2px 0 0}
+  #solar-cross-preview p {margin:4px 0 0}
+  #solar-cross-preview #sc-events:not(:empty) {border-left:2px solid #edc974; padding-left:8px; margin:0 0 9px}
+  #solar-cross-preview #sc-events>div+div {margin-top:6px}
+  #solar-cross-preview #sc-events strong {color:#f5d493; font-weight:600}
+  #solar-cross-preview #sc-events p {color:#d6dfec}
+  #solar-cross-preview #sc-error {color:#ffd0b4}
+  @media (max-width:850px) {
+    #solar-cross-preview main {display:block; width:min(100%,680px)}
+    #solar-cross-preview figure {width:min(100%,590px)}
+    #solar-cross-preview .details {width:min(100%,420px); margin:10px auto 0}
+    #solar-cross-preview select,#solar-cross-preview input {font-size:16px; min-height:36px}
+    #solar-cross-preview .playback-buttons button {min-height:44px}
+  }
+  @media (max-width:380px) {
+    #solar-cross-preview .date-card {padding:8px}
+    #solar-cross-preview .day-card dl {grid-template-columns:1fr 1fr}
+  }
+</style>
+<script>
+(() => {
+  const root=document.getElementById('solar-cross-preview');
+  const years=JSON.parse(root.querySelector('.sc-data').textContent);
+  const get=id=>root.querySelector('#sc-'+id);
+  const canvas=root.querySelector('.wheel');
+  const ctx=canvas.getContext('2d');
+  const civil=get('gregorian'), period=get('period'), day=get('day'), year=get('year');
+  const periods=['13.1','1','2','3','13.2','4','5','6','13.3','7','8','9','13.4','10','11','12','out'];
+  const periodName=k=>k==='out'?'Days Out of Time':k.includes('.')?'Gateway '+k:'Month '+k;
+  const pad=n=>String(n).padStart(2,'0');
+  const today=new Date();
+  const localDate=today.getFullYear()+'-'+pad(today.getMonth()+1)+'-'+pad(today.getDate());
+  const byDate=new Map(years.flatMap(({rows}, yearIndex)=>
+    rows.map((row,index)=>[row.d,{yearIndex,index}])));
+  const allDates=[...byDate.keys()];
+  const chronologicalIndex=new Map(allDates.map((date,index)=>[date,index]));
+  const firstDate=allDates[0];
+  const lastDate=allDates.at(-1);
+  civil.min=firstDate;
+  civil.max=lastDate;
+  const initial=byDate.get(localDate) ?? byDate.get('2027-08-02');
+  let yearIndex=initial.yearIndex;
+  let rows=years[yearIndex].rows;
+  let selected=initial.index;
+  const countedDayCount=364;
+  const step=2*Math.PI/countedDayCount;
+  let countedRows;
+  let wheelPositions;
+  const start=-Math.PI/2;
+  const dateFormat=new Intl.DateTimeFormat('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  const formatDate=date=>dateFormat.format(new Date(date+'T12:00:00Z'));
+  years.forEach(({name},index)=>year.add(new Option(name,index)));
+  for(const p of periods) period.add(new Option(periodName(p),p));
+
+  function setWheelDates(){
+    countedRows=[];
+    wheelPositions=rows.map((row,index)=>{
+      if(row.p==='out')return countedRows.length;
+      countedRows.push(index);
+      return row.y-.5;
+    });
+  }
+
+  function selectDate(location){
+    if(yearIndex!==location.yearIndex){
+      yearIndex=location.yearIndex;
+      rows=years[yearIndex].rows;
+      setWheelDates();
+    }
+    update(location.index);
+  }
+
+  const zodiacNames=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+  const zodiacSymbols=['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'];
+  const moonRadius=73;
+  const centerRadius=57;
+  const wedgeInner=82;
+  const rate=get('playback-rate');
+  const skyPanel=root.querySelector('.day-card');
+  let playbackTimer;
+  let playbackDirection=0;
+  const eventRadius=196;
+  const fullTurn=2*Math.PI;
+  const markers=[];
+
+  function drawBackground(){
+    const sky=root.querySelector('.sky-background');
+    const width=sky.clientWidth,height=sky.clientHeight;
+    const density=Math.min(devicePixelRatio||1,2);
+    sky.width=width*density;
+    sky.height=height*density;
+    const stars=sky.getContext('2d');
+    stars.scale(density,density);
+    for(let i=0;i<250;i++){
+      const x=(i*0.61803399%1)*width,y=(i*0.41421356%1)*height;
+      stars.fillStyle=i%8===0?'#d8e7ff73':'#c7d9f539';
+      stars.beginPath();stars.arc(x,y,i%8===0?1.15:.6,0,fullTurn);stars.fill();
+    }
+    const scale=Math.min(width/10,height/7,110);
+    // Schematic outlines of Cassiopeia, Orion, the Big Dipper, Cygnus, and Leo.
+    const constellations=[
+      {x:.09,y:.20,points:[[0,.35],[.23,.08],[.43,.31],[.66,0],[.89,.18]],paths:[[0,1,2,3,4]]},
+      {x:.83,y:.63,points:[[.13,0],[.71,.06],[.30,.48],[.43,.47],[.55,.43],[.15,1],[.77,.94]],paths:[[0,1,4,6,5,2,0],[2,3,4]]},
+      {x:.72,y:.13,points:[[0,.22],[.18,.10],[.37,.08],[.54,.20],[.63,.41],[.93,.40],[.92,.12]],paths:[[0,1,2,3,4,5,6,3]]},
+      {x:.13,y:.68,points:[[.46,0],[.49,.35],[.55,.85],[.16,.29],[.02,.16],[.80,.42],[.99,.33]],paths:[[0,1,2],[4,3,1,5,6]]},
+      {x:.82,y:.30,points:[[.23,.73],[.24,.39],[.16,.19],[.32,.02],[.51,.08],[.46,.31],[.77,.36],[.98,.61],[.72,.68]],paths:[[0,1,2,3,4,5,1],[5,6,7,8,5],[8,0]]}
+    ];
+    stars.strokeStyle='#a1bde746';
+    stars.fillStyle='#b5cdef93';
+    for(const {x,y,points,paths} of constellations){
+      const coords=points.map(([u,v])=>[x*width+u*scale,y*height+v*scale]);
+      for(const path of paths){
+        stars.beginPath();
+        stars.moveTo(...coords[path[0]]);
+        for(const vertex of path.slice(1))stars.lineTo(...coords[vertex]);
+        stars.stroke();
+      }
+      for(const point of coords){
+        stars.beginPath();stars.arc(...point,1.5,0,fullTurn);stars.fill();
+      }
+    }
+  }
+
+  function draw(){
+    const width=canvas.clientWidth || 500,dpr=Math.min(devicePixelRatio||1,2);
+    const side=Math.round(width*dpr);
+    if(canvas.width!==side||canvas.height!==side){canvas.width=side;canvas.height=side;}
+    ctx.setTransform(side/520,0,0,side/520,0,0);
+    ctx.clearRect(0,0,520,520);
+    const mid=260;
+    const point=(r,a)=>[mid+r*Math.cos(a),mid+r*Math.sin(a)];
+    const line=(x1,y1,x2,y2,color,weight=1)=>{
+      ctx.strokeStyle=color;ctx.lineWidth=weight;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+    };
+    const ring=(r,color,weight=1)=>{
+      ctx.strokeStyle=color;ctx.lineWidth=weight;ctx.beginPath();ctx.arc(mid,mid,r,0,Math.PI*2);ctx.stroke();
+    };
+    const arc=(r,a,b,color,weight)=>{
+      ctx.strokeStyle=color;ctx.lineWidth=weight;ctx.beginPath();ctx.arc(mid,mid,r,a,b);ctx.stroke();
+    };
+    const wedge=(a,b,inner,outer,color)=>{
+      ctx.fillStyle=color;ctx.beginPath();ctx.arc(mid,mid,outer,a,b);ctx.arc(mid,mid,inner,b,a,true);ctx.closePath();ctx.fill();
+    };
+    const seasonColors=['#57c2a5','#edca63','#e48968','#8a82e3'];
+    const seasonLabels=['SPRING','SUMMER','AUTUMN','WINTER'];
+    const current=rows[selected];
+    markers.length=0;
+    ring(233,'#7391ac85');ring(210,'#7391ac85');ring(201,'#7391ac47');ring(190,'#7391ac32');ring(moonRadius,'#96b8d45c');
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    const sunSign=zodiacNames.indexOf(current.sun.sign);
+    const moonSign=zodiacNames.indexOf(current.m[2]);
+    for(let i=0;i<12;i++){
+      const boundary=start+i*Math.PI/6;
+      const end=boundary+Math.PI/6;
+      if(i===sunSign)wedge(boundary,end,210,233,'#e9b65335');
+      if(i===moonSign)arc(231,boundary+.015,end-.015,'#a9d9ff',2);
+      line(...point(210,boundary),...point(233,boundary),'#8aabca9c');
+      const [x,y]=point(221,(boundary+end)/2);
+      ctx.font="13px 'Avenir Next', 'Apple Symbols', sans-serif";
+      ctx.fillStyle=i===moonSign?'#d6edff':i===sunSign?'#ffe0a3':'#a2b9d5b0';
+      ctx.fillText(zodiacSymbols[i]+'\uFE0E',x,y);
+    }
+    const zodiacPosition=(index,degree)=>start+(index+degree/30)*Math.PI/6;
+    const sunAngle=zodiacPosition(sunSign,current.sun.degree);
+    const moonAngle=zodiacPosition(moonSign,current.m[3]);
+    function seasonLabel(label,angle,color){
+      const radius=246;
+      const direction=Math.sin(angle)>0?-1:1;
+      ctx.font="700 10px 'Avenir Next', system-ui";
+      ctx.fillStyle=color;
+      const letters=[...label].map(letter=>({letter,width:ctx.measureText(letter).width+1.65}));
+      let offset=-letters.reduce((sum,{width})=>sum+width,0)/2;
+      for(const {letter,width} of letters){
+        const position=angle+direction*(offset+width/2)/radius;
+        ctx.save();
+        ctx.translate(...point(radius,position));
+        ctx.rotate(position+direction*Math.PI/2);
+        ctx.fillText(letter,0,0);
+        ctx.restore();
+        offset+=width;
+      }
+    }
+
+    seasonColors.forEach((color,season)=>{
+      const a=start+season*Math.PI/2,b=a+Math.PI/2;
+      wedge(a,b,238,254,color+'26');
+      arc(238,a,b,color+'a6',1);
+      arc(254,a,b,color+'a6',1);
+      seasonLabel(seasonLabels[season],(a+b)/2,color);
+    });
+    for(const index of countedRows){
+      const r=rows[index];
+      const a=start+(r.y-1)*step,b=a+step;
+      const gateway=r.p.includes('.');
+      wedge(a+.0014,b-.0014,wedgeInner,r.k===1?179:176,r.c);
+      if(gateway)arc(186,a+.001,b-.001,r.c,6);
+      if(r.k===1)line(...point(wedgeInner,a),...point(181,a),'#c3ced563',.8);
+      if(r.n===1)line(...point(wedgeInner,a),...point(198,a),'#c3ced58c',1);
+    }
+    const m=start+wheelPositions[selected]*step,a=m-step/2;
+    ctx.save();
+    ctx.shadowBlur=10;ctx.shadowColor='#f7dc9c';
+    if(current.p!=='out')wedge(a,a+step,wedgeInner,184,'#fff2be');
+    line(...point(186,m),...point(204,m),'#ffdf91',1.7);
+    ctx.restore();
+    for(let season=0;season<4;season++){
+      const angle=start+season*Math.PI/2;
+      line(...point(wedgeInner,angle),...point(254,angle),'#e7edf5c9',1.9);
+    }
+    line(...point(207,sunAngle),...point(215,sunAngle),'#ffc96b',2.4);
+    line(...point(229,moonAngle),...point(237,moonAngle),'#a9d9ff',2.4);
+
+    function plotMarker(index,radius,type){
+      const [x,y]=point(radius,start+wheelPositions[index]*step);
+      markers.push({x,y,index,radius});
+      const active=index===selected;
+      if(active){
+        ctx.beginPath();ctx.arc(x,y,6,0,fullTurn);
+        ctx.strokeStyle='#fff0b8';ctx.lineWidth=1;ctx.stroke();
+      }
+      ctx.beginPath();
+      if(type==='eclipse'){
+        ctx.moveTo(x,y-4);ctx.lineTo(x+4,y);ctx.lineTo(x,y+4);ctx.lineTo(x-4,y);ctx.closePath();
+        ctx.fillStyle='#f4cf80';ctx.fill();
+      }else if(type==='season'){
+        for(let arm=0;arm<8;arm++){
+          const angle=arm*Math.PI/4;
+          const length=arm%2===0?4.8:1.6;
+          const point=[x+Math.cos(angle)*length,y+Math.sin(angle)*length];
+          if(arm===0)ctx.moveTo(...point);else ctx.lineTo(...point);
+        }
+        ctx.closePath();ctx.fillStyle='#c6e5c2';ctx.fill();
+      }else{
+        ctx.arc(x,y,type==='out'?3:3.3,0,fullTurn);
+        ctx.strokeStyle='#b9e0ff';ctx.lineWidth=1.25;
+        ctx.fillStyle=type==='out'?'#edf1fa':type==='new'?'#101827':'#b9e0ff';
+        ctx.fill();
+        if(type==='new')ctx.stroke();
+      }
+    }
+    rows.forEach((row,index)=>{
+      if(row.s)plotMarker(index,row.e||row.p==='out'?eventRadius+8:eventRadius,'season');
+      if(row.e || row.p==='out')plotMarker(index,eventRadius,row.e?'eclipse':'out');
+      if(row.m[4] && row.m[0]==='New Moon')plotMarker(index,moonRadius,'new');
+      if(row.m[4] && row.m[0]==='Full Moon')plotMarker(index,moonRadius,'full');
+    });
+
+    ctx.fillStyle='#142235';ctx.beginPath();ctx.arc(mid,mid,centerRadius,0,fullTurn);ctx.fill();
+    ring(centerRadius,'#65849f95');
+    ctx.fillStyle='#f5efe1';ctx.font="600 24px 'Avenir Next', system-ui";
+    ctx.fillText(current.y?String(current.y):'—',mid,mid-33);
+    ctx.fillStyle='#afc1d8';ctx.font="600 9px 'Avenir Next', system-ui";
+    ctx.fillText(current.y?'Day of the year':'Day Out of Time',mid,mid-16);
+    ctx.fillStyle='#edf0f6';ctx.font="500 11px 'Avenir Next', system-ui";
+    const labels=current.y?[
+      'Day '+pad(current.n),periodName(current.p),years[yearIndex].name
+    ]:[years[yearIndex].name];
+    labels.forEach((label,index)=>ctx.fillText(label,mid,mid+2+index*13));
+  }
+  const seasonalDetails={
+    'Spring equinox':'The Sun crosses the celestial equator northward, marking the start of astronomical spring in the Northern Hemisphere.',
+    'Summer solstice':'The Sun reaches its northernmost point, marking the start of astronomical summer and the longest day of the year in the Northern Hemisphere.',
+    'Autumn equinox':'The Sun crosses the celestial equator southward, marking the start of astronomical autumn in the Northern Hemisphere.',
+    'Winter solstice':'The Sun reaches its southernmost point, marking the start of astronomical winter and the shortest day of the year in the Northern Hemisphere.'
+  };
+
+  function update(index){
+    const r=rows[index];
+    if(!r)return;
+    selected=index;
+    civil.value=r.d;
+    year.value=yearIndex;
+    const yearName=years[yearIndex].name;
+    get('year-title').textContent=yearName;
+    period.value=r.p;
+    const periodKey=yearIndex+":"+r.p;
+    if(day.dataset.period!==periodKey){
+      day.replaceChildren(...rows.flatMap((entry,i)=>entry.p===r.p?[new Option(entry.p==='out'?entry.d:'Day '+pad(entry.n),i)]:[]));
+      day.dataset.period=periodKey;
+    }
+    day.value=index;
+    get('solar-summary').textContent=(r.p==='out'?'Day Out of Time':'Day '+pad(r.n)+' · Week '+pad(r.w)+' · '+periodName(r.p))+' · '+yearName;
+    get('greg-summary').textContent=formatDate(r.d);
+    get('phase').textContent=r.m[0]+(r.m[4]?' · '+r.m[4]+' UTC':'');
+    get('lit').textContent=r.m[1].toFixed(3)+'%';
+    get('zodiac').textContent=r.m[2]+' '+r.m[3].toFixed(3)+'°';
+    get('reading').textContent=r.m[4]?'Moon reading at the primary phase time.':'Moon reading at 12:00 UTC.';
+    const sun=r.sun;
+    get('sun').textContent=sun.sign+' '+sun.degree.toFixed(3)+'°';
+    get('season-progress').textContent=`${sun.season} · ${sun.countedDays} of ${sun.seasonDays} days`+
+      (sun.paused?' · Count paused':'');
+    const daysFrom=Math.round(sun.previous[1]),daysTo=Math.round(sun.next[1]);
+    get('season-previous').textContent=`${daysFrom} ${daysFrom===1?'day':'days'} from ${sun.previous[0].toLowerCase()}`;
+    get('season-next').textContent=`${daysTo} ${daysTo===1?'day':'days'} to ${sun.next[0].toLowerCase()}`;
+    const eventBox=get('events');eventBox.replaceChildren();
+    if(r.p==='out')addEvent(eventBox,'Day Out of Time','The numbered calendar pauses for this date.');
+    if(r.e){
+      const [name,time,duration,visibility,note]=r.e;
+      addEvent(eventBox,name,[`Maximum around ${time} UTC.`,duration,visibility,note].filter(Boolean).join(' '));
+    }
+    if(r.s){
+      const [name,time,illumination,position]=r.s;
+      addEvent(eventBox,name,[`${time} UTC.`,seasonalDetails[name],`Moon at the event ${illumination}% illuminated · ${position}.`].filter(Boolean).join(' '));
+    }
+    get('error').hidden=true;
+    draw();
+  }
+  function addEvent(box,name,description){
+    const event=document.createElement('div');
+    const title=document.createElement('strong');
+    const detail=document.createElement('p');
+    title.textContent=name;
+    detail.textContent=description;
+    event.append(title,detail);
+    box.append(event);
+  }
+  function stopPlayback(message=''){
+    clearInterval(playbackTimer);
+    playbackTimer=undefined;
+    playbackDirection=0;
+    get('play-back').setAttribute('aria-pressed','false');
+    get('play-forward').setAttribute('aria-pressed','false');
+    skyPanel.setAttribute('aria-live','polite');
+    get('playback-status').textContent=message;
+  }
+
+  function stepDate(direction){
+    const next=chronologicalIndex.get(rows[selected].d)+direction;
+    if(next<0||next>=allDates.length){
+      stopPlayback(next<0?'First available date':'Last available date');
+      return false;
+    }
+    selectDate(byDate.get(allDates[next]));
+    return true;
+  }
+
+  function schedulePlayback(){
+    clearInterval(playbackTimer);
+    playbackTimer=setInterval(()=>stepDate(playbackDirection),1000/Number(rate.value));
+  }
+
+  rate.addEventListener('change',()=>{
+    if(playbackDirection)schedulePlayback();
+  });
+
+  function play(direction){
+    stopPlayback();
+    skyPanel.setAttribute('aria-live','off');
+    get(direction<0?'play-back':'play-forward').setAttribute('aria-pressed','true');
+    get('playback-status').textContent=direction<0?'Playing backward':'Playing forward';
+    if(stepDate(direction)){
+      playbackDirection=direction;
+      schedulePlayback();
+    }
+  }
+
+  get('step-back').addEventListener('click',()=>{stopPlayback();stepDate(-1);});
+  get('play-back').addEventListener('click',()=>play(-1));
+  get('pause').addEventListener('click',()=>stopPlayback('Paused'));
+  get('play-forward').addEventListener('click',()=>play(1));
+  get('step-forward').addEventListener('click',()=>{stopPlayback();stepDate(1);});
+
+  year.addEventListener('change',()=>{
+    stopPlayback();
+    const target=Number(year.value);
+    const firstDay=years[target].rows[0];
+    const current=rows[selected];
+    const sameDay=years[target].rows.findIndex(row=>current.y && row.y===current.y);
+    selectDate(sameDay<0 ? byDate.get(firstDay.d) : {yearIndex:target,index:sameDay});
+  });
+  civil.addEventListener('change',()=>{
+    stopPlayback();
+    if(byDate.has(civil.value))selectDate(byDate.get(civil.value));
+    else {
+      get('error').textContent=`Choose a date from ${formatDate(firstDate)} through ${formatDate(lastDate)}.`;
+      get('error').hidden=false;
+      civil.value=rows[selected].d;
+    }
+  });
+  period.addEventListener('change',()=>{stopPlayback();update(rows.findIndex(r=>r.p===period.value));});
+  day.addEventListener('change',()=>{stopPlayback();update(Number(day.value));});
+  canvas.addEventListener('click',event=>{
+    const box=canvas.getBoundingClientRect();
+    const x=(event.clientX-box.left)*520/box.width,y=(event.clientY-box.top)*520/box.height;
+    const radius=Math.hypot(x-260,y-260);
+    let nearest;
+    let distance=Infinity;
+    for(const marker of markers){
+      if(Math.abs(radius-marker.radius)>7)continue;
+      const gap=Math.hypot(x-marker.x,y-marker.y);
+      if(gap<distance){nearest=marker;distance=gap;}
+    }
+    if(nearest && distance<=Math.max(7,10*520/box.width)){
+      stopPlayback();
+      update(nearest.index);
+      return;
+    }
+    if(radius<wedgeInner-2||radius>207)return;
+    stopPlayback();
+    const angle=(Math.atan2(y-260,x-260)-start+fullTurn)%fullTurn;
+    update(countedRows[Math.min(countedDayCount-1,Math.floor(angle/step))]);
+  });
+  new ResizeObserver(draw).observe(canvas);
+  new ResizeObserver(drawBackground).observe(root);
+  setWheelDates();
+  update(selected);
+})();
+</script>
+</body>
+</html>
