@@ -1,6 +1,6 @@
 # Solar Cross Calendar
 
-An interactive calendar by Alexandros Thurman Dimitriadis. The site covers Year −1, Year 0, and Year 1, from March 20, 2026 through March 19, 2029.
+An interactive calendar by Alexandros Thurman Dimitriadis. The site covers Year −1, Year 0, Year 1, and Year 2, from March 20, 2026 through March 19, 2030.
 
 ## Run locally
 

@@ -72,7 +72,7 @@ def display_row(row):
 
 
 years = []
-for name, label in (("MINUS_ONE", "Year −1"), ("ZERO", "Year 0"), ("ONE", "Year 1")):
+for name, label in (("MINUS_ONE", "Year −1"), ("ZERO", "Year 0"), ("ONE", "Year 1"), ("TWO", "Year 2")):
     with (DATA / f"YEAR_{name}_GRID.json").open() as file:
         grid = json.load(file)
     years.append({"name": label, "rows": [display_row(row) for row in grid["rows"]]})
