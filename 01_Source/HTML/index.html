@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Solar Cross Calendar</title>
 </head>
-<body style="margin:0;background:#161e2c">
+<body style="margin:0;background:#111922">
 <section id="solar-cross-preview" aria-label="Solar Cross Calendar landing page">
   <canvas class="sky-background" aria-hidden="true"></canvas>
-  <header><span>Solar Cross Calendar</span><span id="sc-year-title"></span></header>
+  <header><span class="sc-head-left"><a class="sc-brand" href="/">Solar Cross Calendar</a>__SITE_SECTIONS__</span><span class="sc-head-right"><span id="sc-year-title"></span>__SITE_MENU__</span></header>
   <main>
     <figure aria-label="Circular calendar with one wedge per counted day">
       <canvas class="wheel" width="520" height="520" aria-label="Select a day on the circular calendar, or use the date controls below."></canvas>
@@ -93,13 +93,19 @@
 <style>
   #solar-cross-preview {
     position:relative; isolation:isolate; overflow:hidden; min-height:100svh;
-    color:#f0f2f5; background:radial-gradient(ellipse 85% 34% at 50% 104%,#f58138 0%,#a44932 20%,#512e3c 45%,transparent 100%),linear-gradient(#101827,#17263b 72%,#27283a);
+    color:#f0f2f5; background:linear-gradient(180deg,#111922 0%,#202937 100%);
     font:14px/1.35 "Avenir Next",Avenir,system-ui,sans-serif; color-scheme:dark;
   }
   #solar-cross-preview * {box-sizing:border-box}
   #solar-cross-preview .sky-background {position:absolute; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none}
   #solar-cross-preview header {display:flex; justify-content:space-between; gap:16px; margin:0 clamp(16px,3vw,48px); padding:14px 0 10px; border-bottom:1px solid #53678080; letter-spacing:.13em; text-transform:uppercase; font-size:14px; font-weight:600}
   #solar-cross-preview header span:last-child {color:#c0cfe2}
+  #solar-cross-preview header {align-items:center; position:relative; z-index:20}
+  #solar-cross-preview .sc-head-right {display:flex; align-items:center; gap:14px}
+  #solar-cross-preview #sc-year-title {white-space:nowrap}
+  #solar-cross-preview .sc-head-left {display:flex; align-items:center; gap:10px 16px; flex-wrap:wrap}
+  @media (max-width:600px){#solar-cross-preview header {letter-spacing:.06em; font-size:13px; flex-wrap:wrap; row-gap:10px} #solar-cross-preview .sc-head-left, #solar-cross-preview .sc-head-right {display:contents} #solar-cross-preview .sc-brand {order:1} #solar-cross-preview .sc-menu {order:2; margin-left:auto} #solar-cross-preview .sc-sections {order:3} #solar-cross-preview #sc-year-title {order:4; margin-left:auto} #solar-cross-preview .sc-head-right {gap:10px}}
+  #solar-cross-preview .sc-menu {margin-left:0}
   #solar-cross-preview main {display:grid; grid-template-columns:minmax(0,1fr) minmax(320px,440px); align-items:start; gap:clamp(12px,2vw,30px); width:min(100%,1540px); margin:auto; padding:0 clamp(12px,3vw,30px) 12px}
   #solar-cross-preview figure {width:min(100%,1000px,max(450px,calc(100svh - 100px))); margin:0 auto}
   #solar-cross-preview .wheel {display:block; width:100%; height:auto; aspect-ratio:1; cursor:crosshair}
@@ -152,6 +158,8 @@
     #solar-cross-preview .day-card dl {grid-template-columns:1fr 1fr}
   }
 </style>
+<style>
+__SITE_STYLES__</style>
 <script>
 (() => {
   const root=document.getElementById('solar-cross-preview');
@@ -276,7 +284,7 @@
     const wedge=(a,b,inner,outer,color)=>{
       ctx.fillStyle=color;ctx.beginPath();ctx.arc(mid,mid,outer,a,b);ctx.arc(mid,mid,inner,b,a,true);ctx.closePath();ctx.fill();
     };
-    const seasonColors=['#57c2a5','#edca63','#e48968','#8a82e3'];
+    const seasonColors=__SEASON_COLORS__;
     const seasonLabels=['SPRING','SUMMER','AUTUMN','WINTER'];
     const current=rows[selected];
     markers.length=0;
@@ -541,5 +549,7 @@
   update(selected);
 })();
 </script>
+<script>
+__SITE_SCRIPT__</script>
 </body>
 </html>

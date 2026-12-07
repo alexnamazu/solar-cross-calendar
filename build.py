@@ -1,14 +1,170 @@
-"""Build the standalone preview from the website's copied calendar grids."""
+"""Build the website into dist/.
+
+Pages:
+  dist/index.html                           the annual wheel (01_Source/HTML/index.html + calendar grids)
+  dist/math-geometry/foundations/index.html Geometric and Mathematical Foundations (3 parts)
+  dist/math-geometry/index.html             forwards to Foundations (Math & Geometry has 1 topic for now)
+
+Every page is one self-contained file: CSS and JavaScript from 01_Source are inlined.
+"""
+import colorsys
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "04_Data" / "Calendar"
-SOURCE = ROOT / "01_Source" / "HTML" / "index.html"
+SRC = ROOT / "01_Source"
+DIST = ROOT / "dist"
 
-with (DATA / "wheel-colors.json").open() as file:
-    colors = json.load(file)
 
+def read(*parts):
+    return (SRC.joinpath(*parts)).read_text(encoding="utf-8")
+
+
+# ---------------------------------------------------------------- site menu
+
+# Categories in the Menu and the header buttons. Each category opens its first page directly;
+# its entries are listed under it in the Menu. Add categories / entries here when they get pages.
+MENU = [
+    ("Math & Geometry", "/math-geometry/foundations/", [
+        ("1 · Fundamental choices", "/math-geometry/foundations/#part-1"),
+        ("2 · Structural numbers", "/math-geometry/foundations/#part-2"),
+        ("3 · Geometric arrangements", "/math-geometry/foundations/#part-3"),
+    ]),
+]
+
+
+def site_menu(current):
+    def link(label, href, cls=""):
+        here = ' aria-current="page"' if href == current else ""
+        cls = f' class="{cls}"' if cls else ""
+        return f'<a{cls} href="{href}"{here}>{label}</a>'
+
+    items = [link("Home · Annual wheel", "/"), "<hr>"]
+    for label, href, entries in MENU:
+        items.append(link(label, href, "sc-cat"))
+        items += [link(t, h, "sc-sub") for t, h in entries]
+    return ('<details class="sc-menu"><summary>Menu</summary>'
+            f'<nav aria-label="Site">{"".join(items)}</nav></details>')
+
+
+def section_links(current):
+    """Category buttons beside the site name on the landing page (one per Menu category)."""
+    links = "".join(
+        f'<a href="{href}"' + (' aria-current="page"' if href == current else "") + f">{label}</a>"
+        for label, href, _ in MENU
+    )
+    return f'<nav class="sc-sections" aria-label="Sections">{links}</nav>'
+
+
+def forward(target):
+    """A tiny page that sends the visitor on to `target` (keeps short addresses working)."""
+    return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Solar Cross Calendar</title>'
+            f'<meta http-equiv="refresh" content="0; url={target}"><link rel="canonical" href="{target}">'
+            f'<script>location.replace("{target}"+location.hash)</script></head>'
+            f'<body style="background:#111922;color:#EDEFF3;font-family:system-ui"><p><a style="color:#A9BCD0" href="{target}">Continue</a></p></body></html>\n')
+
+
+def site_header(current, crumbs):
+    trail = "".join(
+        f'<span aria-hidden="true">›</span><a href="{href}"' + (' aria-current="page"' if href == current else "") + f">{label}</a>"
+        for label, href in crumbs
+    )
+    return (f'<header class="sc-site"><a class="sc-brand" href="/">Solar Cross Calendar</a>'
+            f'<nav class="sc-crumb" aria-label="Breadcrumb">{trail}</nav>{site_menu(current)}</header>')
+
+
+FOOTER = ('<footer class="sc-foot">Texts and graphics © 2026 Alexandros Thurman Dimitriadis, licensed under '
+          '<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. '
+          'Website code: MIT. Calendar data: CC BY 4.0. '
+          '<a href="https://github.com/alexnamazu/solar-cross-calendar">Source on GitHub</a>.</footer>')
+
+
+def page(title, path, crumbs, body, css=(), js=()):
+    styles = "\n".join(read("CSS", name) for name in ("palette.css", "site.css", "menu.css", *css))
+    scripts = "\n".join([read("JavaScript", name) for name in js] + [read("JavaScript", "site.js")])
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600&display=swap">
+<style>
+{styles}
+</style>
+</head>
+<body>
+{site_header(path, crumbs)}
+{body}
+{FOOTER}
+<script>
+{scripts}
+</script>
+</body>
+</html>
+"""
+
+
+def write(path, html):
+    out = DIST / path
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(html, encoding="utf-8")
+
+
+# ---------------------------------------------------------------- wheel colours
+
+def palette():
+    css = read("CSS", "palette.css")
+    return [re.search(rf"--season-{s}:(#[0-9A-Fa-f]{{6}})", css).group(1) for s in ("spring", "summer", "autumn", "winter")]
+
+
+def mix(color, target, amount):
+    a = [int(color[i:i + 2], 16) for i in (1, 3, 5)]
+    b = [int(target[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(x + (y - x) * amount):02X}" for x, y in zip(a, b))
+
+
+def vivid(color, saturation=.28, lightness=.06):
+    """Same hue, more saturated and a little lighter than the (deliberately faded) palette colour."""
+    r, g, b = (int(color[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    h, l, s = colorsys.rgb_to_hls(r, g, b)
+    r, g, b = colorsys.hls_to_rgb(h, min(l + lightness, 1), min(s + saturation, .95))
+    return "#" + "".join(f"{round(v * 255):02X}" for v in (r, g, b))
+
+
+# Per-season shading, tuned by eye with the user (2026-12-06). Autumn is the reference.
+#            gateway: +saturation, +lightness      closing week: share toward black
+SHADING = {
+    "spring": dict(saturation=.38, lightness=.07, closing=.60),
+    "summer": dict(saturation=.30, lightness=.13, closing=.60),
+    "autumn": dict(saturation=.28, lightness=.06, closing=.60),
+    "winter": dict(saturation=.18, lightness=.07, closing=.45),
+}
+
+
+def day_colors(seasons):
+    """Colour for each numbered day 1–364:
+    gateway week = the season colour more saturated (stands out from the faded palette),
+    weeks 2–12 = season colour, closing week 13 = dark shade (see SHADING);
+    within each week the days step slightly darker."""
+    colors = {}
+    for s, (base, name) in enumerate(zip(seasons, SHADING)):
+        shade = SHADING[name]
+        for week in range(13):
+            tone = (vivid(base, shade["saturation"], shade["lightness"]) if week == 0
+                    else mix(base, "#000000", shade["closing"]) if week == 12 else base)
+            for k in range(7):
+                colors[str(s * 91 + week * 7 + k + 1)] = mix(tone, "#000000", .05 * k)
+    return colors
+
+
+SEASONS = palette()
+colors = day_colors(SEASONS)
+
+
+# ---------------------------------------------------------------- wheel page
 
 def display_row(row):
     phase = row["primary_moon_phase"]
@@ -78,6 +234,21 @@ for name, label in (("MINUS_ONE", "Year −1"), ("ZERO", "Year 0"), ("ONE", "Yea
     years.append({"name": label, "rows": [display_row(row) for row in grid["rows"]]})
 
 payload = json.dumps(years, separators=(",", ":"), ensure_ascii=False).replace("<", "\\u003c")
-output = ROOT / "dist" / "index.html"
-output.parent.mkdir(exist_ok=True)
-output.write_text(SOURCE.read_text(encoding="utf-8").replace("__CALENDAR_DATA__", payload), encoding="utf-8")
+wheel = (read("HTML", "index.html")
+         .replace("__CALENDAR_DATA__", payload)
+         .replace("__SEASON_COLORS__", json.dumps(SEASONS))
+         .replace("__SITE_SECTIONS__", section_links("/"))
+         .replace("__SITE_MENU__", site_menu("/"))
+         .replace("__SITE_STYLES__", read("CSS", "palette.css") + read("CSS", "menu.css"))
+         .replace("__SITE_SCRIPT__", read("JavaScript", "site.js")))
+write("index.html", wheel)
+
+
+# ---------------------------------------------------------------- Math & Geometry
+
+write("math-geometry/index.html", forward("/math-geometry/foundations/"))
+
+write("math-geometry/foundations/index.html", page(
+    "Geometric and Mathematical Foundations · Solar Cross Calendar", "/math-geometry/foundations/",
+    [("Math & Geometry", "/math-geometry/foundations/"), ("Foundations", "/math-geometry/foundations/")],
+    read("HTML", "foundations.html"), css=["foundations.css"], js=["foundations.js"]))

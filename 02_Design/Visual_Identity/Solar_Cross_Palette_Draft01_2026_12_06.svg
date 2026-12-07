@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#111922"/><stop offset="1" stop-color="#202937"/></linearGradient></defs>
+<rect width="1200" height="800" fill="url(#bg)"/>
+<text x="60" y="80" font-family="Avenir, Helvetica, sans-serif" font-size="36" fill="#EDEFF3">Solar Cross season palette — Draft 01 · 2026-12-06</text>
+<g stroke="#C9CED6" stroke-opacity=".45" stroke-width="2" fill="none"><circle cx="330" cy="420" r="250"/><line x1="330" y1="150" x2="330" y2="690"/><line x1="60" y1="420" x2="600" y2="420"/></g>
+<circle cx="215.0" cy="305.0" r="19.7" fill="#635E8D" stroke="#333149" stroke-width="3"/>
+<circle cx="215.0" cy="263.0" r="19.7" fill="#635E8D" stroke="#333149" stroke-width="3"/>
+<circle cx="178.6" cy="284.0" r="19.7" fill="#635E8D" stroke="#333149" stroke-width="3"/>
+<circle cx="178.6" cy="326.0" r="19.7" fill="#635E8D" stroke="#333149" stroke-width="3"/>
+<circle cx="215.0" cy="347.0" r="19.7" fill="#635E8D" stroke="#333149" stroke-width="3"/>
+<circle cx="251.4" cy="326.0" r="19.7" fill="#635E8D" stroke="#333149" stroke-width="3"/>
+<circle cx="251.4" cy="284.0" r="19.7" fill="#635E8D" stroke="#333149" stroke-width="3"/>
+<circle cx="445.0" cy="305.0" r="19.7" fill="#47A5AE" stroke="#265A5E" stroke-width="3"/>
+<circle cx="445.0" cy="263.0" r="19.7" fill="#47A5AE" stroke="#265A5E" stroke-width="3"/>
+<circle cx="408.6" cy="284.0" r="19.7" fill="#47A5AE" stroke="#265A5E" stroke-width="3"/>
+<circle cx="408.6" cy="326.0" r="19.7" fill="#47A5AE" stroke="#265A5E" stroke-width="3"/>
+<circle cx="445.0" cy="347.0" r="19.7" fill="#47A5AE" stroke="#265A5E" stroke-width="3"/>
+<circle cx="481.4" cy="326.0" r="19.7" fill="#47A5AE" stroke="#265A5E" stroke-width="3"/>
+<circle cx="481.4" cy="284.0" r="19.7" fill="#47A5AE" stroke="#265A5E" stroke-width="3"/>
+<circle cx="445.0" cy="535.0" r="19.7" fill="#E1C156" stroke="#A9891E" stroke-width="3"/>
+<circle cx="445.0" cy="493.0" r="19.7" fill="#E1C156" stroke="#A9891E" stroke-width="3"/>
+<circle cx="408.6" cy="514.0" r="19.7" fill="#E1C156" stroke="#A9891E" stroke-width="3"/>
+<circle cx="408.6" cy="556.0" r="19.7" fill="#E1C156" stroke="#A9891E" stroke-width="3"/>
+<circle cx="445.0" cy="577.0" r="19.7" fill="#E1C156" stroke="#A9891E" stroke-width="3"/>
+<circle cx="481.4" cy="556.0" r="19.7" fill="#E1C156" stroke="#A9891E" stroke-width="3"/>
+<circle cx="481.4" cy="514.0" r="19.7" fill="#E1C156" stroke="#A9891E" stroke-width="3"/>
+<circle cx="215.0" cy="535.0" r="19.7" fill="#B16E43" stroke="#603B24" stroke-width="3"/>
+<circle cx="215.0" cy="493.0" r="19.7" fill="#B16E43" stroke="#603B24" stroke-width="3"/>
+<circle cx="178.6" cy="514.0" r="19.7" fill="#B16E43" stroke="#603B24" stroke-width="3"/>
+<circle cx="178.6" cy="556.0" r="19.7" fill="#B16E43" stroke="#603B24" stroke-width="3"/>
+<circle cx="215.0" cy="577.0" r="19.7" fill="#B16E43" stroke="#603B24" stroke-width="3"/>
+<circle cx="251.4" cy="556.0" r="19.7" fill="#B16E43" stroke="#603B24" stroke-width="3"/>
+<circle cx="251.4" cy="514.0" r="19.7" fill="#B16E43" stroke="#603B24" stroke-width="3"/>
+<text x="330" y="140" text-anchor="middle" font-family="Avenir, Helvetica, sans-serif" font-size="18" fill="#C9CED6">Spring equinox</text>
+<text x="330" y="714" text-anchor="middle" font-family="Avenir, Helvetica, sans-serif" font-size="18" fill="#C9CED6">Autumn equinox</text>
+<text x="608" y="426" text-anchor="start" font-family="Avenir, Helvetica, sans-serif" font-size="18" fill="#C9CED6">Summer</text>
+<text x="52" y="426" text-anchor="end" font-family="Avenir, Helvetica, sans-serif" font-size="18" fill="#C9CED6">Winter</text>
+<rect x="700" y="180" width="100" height="100" rx="10" fill="#47A5AE" stroke="#265A5E" stroke-width="3"/>
+<text x="830" y="222" font-family="Avenir, Helvetica, sans-serif" font-size="30" fill="#EDEFF3">Spring</text>
+<text x="830" y="260" font-family="Menlo, monospace" font-size="20" fill="#AEB6C4">#47A5AE · outline #265A5E</text>
+<rect x="700" y="300" width="100" height="100" rx="10" fill="#E1C156" stroke="#A9891E" stroke-width="3"/>
+<text x="830" y="342" font-family="Avenir, Helvetica, sans-serif" font-size="30" fill="#EDEFF3">Summer</text>
+<text x="830" y="380" font-family="Menlo, monospace" font-size="20" fill="#AEB6C4">#E1C156 · outline #A9891E</text>
+<rect x="700" y="420" width="100" height="100" rx="10" fill="#B16E43" stroke="#603B24" stroke-width="3"/>
+<text x="830" y="462" font-family="Avenir, Helvetica, sans-serif" font-size="30" fill="#EDEFF3">Autumn</text>
+<text x="830" y="500" font-family="Menlo, monospace" font-size="20" fill="#AEB6C4">#B16E43 · outline #603B24</text>
+<rect x="700" y="540" width="100" height="100" rx="10" fill="#635E8D" stroke="#333149" stroke-width="3"/>
+<text x="830" y="582" font-family="Avenir, Helvetica, sans-serif" font-size="30" fill="#EDEFF3">Winter</text>
+<text x="830" y="620" font-family="Menlo, monospace" font-size="20" fill="#AEB6C4">#635E8D · outline #333149</text>
+<rect x="700" y="680" width="50" height="30" rx="4" fill="#111922" stroke="#AEB6C4"/><rect x="760" y="680" width="50" height="30" rx="4" fill="#202937" stroke="#AEB6C4"/>
+<text x="830" y="702" font-family="Menlo, monospace" font-size="18" fill="#AEB6C4">Background #111922 → #202937</text></svg>

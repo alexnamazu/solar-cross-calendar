@@ -1,0 +1,94 @@
+/* Foundations pages — split from mock-up Draft08 (2026-12-06), in original order. */
+
+
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:26px;overflow-x:auto;white-space:nowrap}
+.tabs button{font:inherit;font-size:14px;padding:12px 14px;min-height:44px;background:none;border:0;border-bottom:2px solid transparent;color:var(--mut);cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--cop)}
+.tabs button:focus-visible{outline:2px solid #A9BCD0;outline-offset:-2px}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.08;font-weight:600;margin:0 0 6px;text-wrap:balance}
+.kick{color:var(--mut);font-size:14px;margin:0 0 14px}
+.intro{font-size:17px;color:var(--body);max-width:62ch;margin:0 0 8px}
+
+.ch{margin-top:clamp(34px,5vw,64px);padding-top:clamp(22px,3vw,36px);border-top:1px solid var(--line)}
+.ch h2{font-size:clamp(20px,2vw,24px);font-weight:600;margin:0 0 18px}
+.row{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(24px,3.5vw,52px);align-items:center}
+.txt p{font-size:16px;color:var(--body);margin:0 0 14px;max-width:60ch}
+.note{font-size:13px!important;line-height:1.55;font-style:italic;color:var(--mut)!important;padding-left:12px;border-left:2px solid rgba(201,206,214,.35)}
+.cap{font-size:13px;color:var(--mut);text-align:center;margin:8px 0 0}
+.key{display:none;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:12.5px;color:var(--mut);margin:8px 0 0}
+.key b{color:var(--ink);font-weight:600}
+.fig svg{display:block;width:100%;height:auto}
+.ph{display:none}
+@media (max-width:899px){.row{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:599px){.dk{display:none}.ph{display:block}.key{display:grid}.txt p{font-size:15px}}
+
+.nx{display:flex;justify-content:flex-end;margin-top:40px}
+.nx button{font:inherit;font-size:15px;padding:12px 18px;min-height:44px;border:1px solid rgba(201,206,214,.4);border-radius:8px;background:none;color:var(--ink);cursor:pointer}
+.nx button:hover{border-color:#A9BCD0}
+.soon{padding:60px 0;color:var(--mut);font-size:16px}
+
+.mc{max-width:470px;margin:4px auto 0}
+.mc svg{display:block;width:100%;height:auto}
+.tb{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1.15fr) 56px minmax(0,1fr);row-gap:10px;align-items:center;max-width:1000px;margin:18px auto 0}
+.hd{font-size:14px;font-weight:600;color:var(--ink);padding:0 0 2px 4px}
+.cell{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:rgba(17,25,34,.4);min-height:60px}
+.nb{flex:none;min-width:56px;height:34px;padding:0 10px;border-radius:17px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:17px;color:#000}
+.mini{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:17px;padding:0 4px;border-radius:9px;font-size:11px;font-weight:600;color:#000}
+.eq{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--mut);flex-wrap:wrap}
+.cell span{font-size:14px;color:var(--body);line-height:1.35}
+.cell small{display:block;color:var(--mut);font-size:12.5px}
+.lk{position:relative;height:60px;display:flex;align-items:center;justify-content:center}
+.lk::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1.5px solid rgba(169,188,208,.7)}
+.lk b{position:relative;background:#18202b;border:1px solid rgba(169,188,208,.7);border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;color:var(--ink)}
+.catw{display:none}
+.cat{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:rgba(17,25,34,.4);margin-top:10px}
+.cat h3{font-size:14px;font-weight:600;margin:0 0 4px;color:var(--ink)}
+.it{display:flex;gap:12px;align-items:center;padding:7px 0;border-top:1px solid rgba(201,206,214,.14)}.it:first-of-type{border-top:0}
+.it span{font-size:14px;color:var(--body);line-height:1.35}.it small{display:block;color:var(--mut);font-size:12.5px}
+.rd{margin:44px auto 0;padding-top:24px;border-top:1px solid rgba(201,206,214,.2);max-width:1000px}
+.rd>div{max-width:640px}
+.rd h3{font-size:17px;font-weight:600;margin:0 0 12px;color:var(--ink)}
+.rd p{font-size:14.5px;line-height:1.6;color:var(--body);margin:16px 0 8px}.rd p:first-of-type{margin-top:0}
+.rd ul{list-style:none;margin:0;padding:0}
+.rd li{display:flex;align-items:center;gap:12px;font-size:14.5px;color:var(--body);line-height:1.45;padding:3px 0}
+.dot{flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#000}
+@media (max-width:760px){.tb{display:none}.catw{display:block}.rd p,.rd li{font-size:14px}}
+
+.gintro{font-size:16px;color:var(--body);max-width:62ch;margin:0 0 6px}
+.gsh{font-size:clamp(20px,2vw,24px);font-weight:600;margin:34px 0 14px;padding-top:24px;border-top:1px solid var(--line)}
+.gcards{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:1000px}
+.gcard{border:1px solid var(--line);border-radius:14px;padding:14px 14px 16px;background:rgba(17,25,34,.35)}
+.ghdr{display:flex;align-items:center;gap:12px;margin:0 0 2px 2px}
+.gov{min-width:56px;height:34px;padding:0 10px;border-radius:17px;background:#B16E43;color:#000;font-weight:600;font-size:17px;display:flex;align-items:center;justify-content:center}
+.ghdr span{font-size:14px;color:#C9CED6}
+.gdesc{display:block;box-sizing:border-box;overflow:hidden;transition:width .38s ease,height .38s ease;width:fit-content;max-width:92%;margin:8px auto 2px;padding:7px 16px;border:1px solid var(--line);border-radius:12px;background:rgba(17,25,34,.55);color:#fff;font-size:15px;line-height:1.45;text-align:center;min-height:22px}
+.gdesc .gdn{font-size:12.5px;color:var(--mut)}
+.gdi{transition:opacity .35s ease}.gdi.out{opacity:0}
+@media (prefers-reduced-motion:reduce){.gdesc,.gdi{transition:none}}
+.gcv{display:block;width:100%;height:360px;touch-action:none}.gcv.rot{cursor:grab}
+.ghint{font-size:12px;color:var(--dim);text-align:center;height:16px;margin:-2px 0 8px}
+.gbts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.gbts button{font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;background:rgba(17,25,34,.5);border:1px solid rgba(201,206,214,.25);border-radius:10px;padding:7px 10px;min-width:80px;min-height:44px;color:#C9CED6;font-size:12.5px;cursor:pointer}
+.gbts button.on{border-color:#B16E43;color:var(--ink);background:rgba(177,110,67,.12)}
+.gcard.prod .gov{background:#47A5AE}.gcard.prod .gbts button.on{border-color:#47A5AE;background:rgba(71,165,174,.12)}
+.gcard.prod .gcv{height:380px}
+.gbts button:focus-visible{outline:2px solid #A9BCD0;outline-offset:2px}
+.gbts button svg{width:44px;height:30px}
+#cards364 .card{border:1px solid var(--line);border-radius:14px;padding:14px 14px 16px;background:rgba(17,25,34,.35);max-width:1000px}
+#cards364 .hdr{display:flex;align-items:center;gap:12px;margin:0 0 2px 2px}
+#cards364 .ov{min-width:64px;height:34px;padding:0 10px;border-radius:17px;background:#E1C156;color:#000;font-weight:600;font-size:17px;display:flex;align-items:center;justify-content:center}
+#cards364 .hdr span{font-size:14px;color:#C9CED6}
+#cards364 .cv{display:block;width:100%;height:520px;touch-action:none}#cards364 .cv.rot{cursor:grab}
+#cards364 .hint{font-size:12px;color:var(--dim);text-align:center;height:16px;margin:-2px 0 6px}
+#cards364 .key{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:2px 0 8px}
+#cards364 .key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+#cards364 .bts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#cards364 .bts button{font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;background:rgba(17,25,34,.5);border:1px solid rgba(201,206,214,.25);border-radius:10px;padding:7px 10px;min-width:80px;min-height:44px;color:#C9CED6;font-size:12.5px;cursor:pointer}
+#cards364 .bts button.on{border-color:#E1C156;color:var(--ink);background:rgba(225,193,86,.1)}
+#cards364 .bts button:focus-visible{outline:2px solid #A9BCD0;outline-offset:2px}
+#cards364 .bts button svg{width:44px;height:30px}
+@media (max-width:599px){#cards364 .cv{height:360px}#cards364 .bts button{min-width:64px;font-size:11.5px;padding:6px 6px}}
+@media (max-width:599px){.gdesc{font-size:14px;padding:6px 12px}.gcv{height:280px}.gbts button{min-width:64px;font-size:11.5px;padding:6px 6px}}
+
+/* Website fix (not in Draft08): keep tab labels at full width on phones; the tab row scrolls sideways instead of overlapping. */
+.tabs button{flex:none}

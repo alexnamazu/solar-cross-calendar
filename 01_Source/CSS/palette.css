@@ -1,0 +1,14 @@
+/* Solar Cross season palette — Draft 01 (2026-12-06).
+   Record: 02_Design/Visual_Identity/. Source: 06_Presentation/Color_Palettes/Draft01_2026_12_06/ */
+:root{
+  --season-spring:#47A5AE; --season-spring-outline:#265A5E;
+  --season-summer:#E1C156; --season-summer-outline:#A9891E;
+  --season-autumn:#B16E43; --season-autumn-outline:#603B24;
+  --season-winter:#635E8D; --season-winter-outline:#333149;
+  --bg-top:#111922; --bg-bottom:#202937;
+  --bg-gradient:linear-gradient(180deg,#111922 0%,#202937 100%);
+  --line-moonlight:#D9E1EA;
+  --cross-silver-blue:#A9BCD0;
+  /* text greys (Foundations mock-up) */
+  --ink:#EDEFF3; --body:#E2E6EC; --mut:#AEB6C4; --dim:#7F8899; --line:rgba(201,206,214,.25); --cop:var(--season-autumn);
+}

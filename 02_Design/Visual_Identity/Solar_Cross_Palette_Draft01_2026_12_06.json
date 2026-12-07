@@ -1,0 +1,140 @@
+{
+  "name": "Solar Cross season palette",
+  "version": "Draft 01",
+  "date": "2026-12-06",
+  "wheel": "painter's (RYB) \u2014 opposite pairs Spring/Autumn and Summer/Winter",
+  "pairs": [
+    [
+      "Spring",
+      "Autumn"
+    ],
+    [
+      "Summer",
+      "Winter"
+    ]
+  ],
+  "layout_2x2": [
+    [
+      "Winter",
+      "Spring"
+    ],
+    [
+      "Autumn",
+      "Summer"
+    ]
+  ],
+  "colors": [
+    {
+      "season": "Spring",
+      "hex": "#47A5AE",
+      "rgb": [
+        71,
+        165,
+        174
+      ],
+      "hsl": [
+        185,
+        42,
+        48
+      ],
+      "outline": "#265A5E"
+    },
+    {
+      "season": "Summer",
+      "hex": "#E1C156",
+      "rgb": [
+        225,
+        193,
+        86
+      ],
+      "hsl": [
+        46,
+        70,
+        61
+      ],
+      "outline": "#A9891E"
+    },
+    {
+      "season": "Autumn",
+      "hex": "#B16E43",
+      "rgb": [
+        177,
+        110,
+        67
+      ],
+      "hsl": [
+        23,
+        45,
+        48
+      ],
+      "outline": "#603B24"
+    },
+    {
+      "season": "Winter",
+      "hex": "#635E8D",
+      "rgb": [
+        99,
+        94,
+        141
+      ],
+      "hsl": [
+        246,
+        20,
+        46
+      ],
+      "outline": "#333149"
+    }
+  ],
+  "css": {
+    "--season-spring": "#47A5AE",
+    "--season-summer": "#E1C156",
+    "--season-autumn": "#B16E43",
+    "--season-winter": "#635E8D",
+    "--bg-top": "#111922",
+    "--bg-bottom": "#202937",
+    "--bg-gradient": "linear-gradient(180deg, #111922 0%, #202937 100%)",
+    "--line-moonlight": "#D9E1EA"
+  },
+  "background": {
+    "type": "vertical linear gradient",
+    "top": {
+      "hex": "#111922",
+      "rgb": [
+        17,
+        25,
+        34
+      ],
+      "hsl": [
+        212,
+        33,
+        10
+      ]
+    },
+    "bottom": {
+      "hex": "#202937",
+      "rgb": [
+        32,
+        41,
+        55
+      ],
+      "hsl": [
+        217,
+        26,
+        17
+      ]
+    },
+    "solid_fallback": "#111922",
+    "note": "faded midnight / night-sky blue; top darker, bottom lighter"
+  },
+  "layout_note": "Solar cross: spring equinox top, summer solstice right, autumn equinox bottom, winter solstice left; seasons fill the quadrants clockwise from top-right. Opposites stay on the diagonals.",
+  "lines": {
+    "name": "Moonlight",
+    "hex": "#D9E1EA",
+    "rgb": [
+      217,
+      225,
+      234
+    ],
+    "use": "wireframes and construction lines on the night background; centre dots use the complementary season colour"
+  }
+}
