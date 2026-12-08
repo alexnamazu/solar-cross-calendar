@@ -2,7 +2,8 @@
 
 Pages:
   dist/index.html                           the annual wheel (01_Source/HTML/index.html + calendar grids)
-  dist/math-geometry/foundations/index.html Geometric and Mathematical Foundations (3 parts)
+  dist/math-geometry/foundations/index.html Geometric and Mathematical Foundations (4 parts: Overview + 3)
+  dist/assets/sounds/                       chord clips: Overview (chord_*.mp3), Part 4 boxes (arr*.m4a)
   dist/math-geometry/index.html             forwards to Foundations (Math & Geometry has 1 topic for now)
 
 Every page is one self-contained file: CSS and JavaScript from 01_Source are inlined.
@@ -10,6 +11,7 @@ Every page is one self-contained file: CSS and JavaScript from 01_Source are inl
 import colorsys
 import json
 import re
+import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -28,9 +30,10 @@ def read(*parts):
 # its entries are listed under it in the Menu. Add categories / entries here when they get pages.
 MENU = [
     ("Math & Geometry", "/math-geometry/foundations/", [
-        ("1 · Fundamental choices", "/math-geometry/foundations/#part-1"),
-        ("2 · Structural numbers", "/math-geometry/foundations/#part-2"),
-        ("3 · Geometric arrangements", "/math-geometry/foundations/#part-3"),
+        ("1 · Overview", "/math-geometry/foundations/#overview"),
+        ("2 · Fundamental choices", "/math-geometry/foundations/#choices"),
+        ("3 · Structural numbers", "/math-geometry/foundations/#numbers"),
+        ("4 · Geometric arrangements", "/math-geometry/foundations/#arrangements"),
     ]),
 ]
 
@@ -83,7 +86,7 @@ FOOTER = ('<footer class="sc-foot">Texts and graphics © 2026 Alexandros Thurman
 
 def page(title, path, crumbs, body, css=(), js=()):
     styles = "\n".join(read("CSS", name) for name in ("palette.css", "site.css", "menu.css", *css))
-    scripts = "\n".join([read("JavaScript", name) for name in js] + [read("JavaScript", "site.js")])
+    scripts = "\n".join([read("JavaScript", "volume.js")] + [read("JavaScript", name) for name in js] + [read("JavaScript", "site.js")])
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -240,7 +243,8 @@ wheel = (read("HTML", "index.html")
          .replace("__SITE_SECTIONS__", section_links("/"))
          .replace("__SITE_MENU__", site_menu("/"))
          .replace("__SITE_STYLES__", read("CSS", "palette.css") + read("CSS", "menu.css"))
-         .replace("__SITE_SCRIPT__", read("JavaScript", "site.js")))
+         .replace("__SITE_SCRIPT__", read("JavaScript", "site.js"))
+         .replace("__WHEEL_SOUND__", read("JavaScript", "volume.js") + read("JavaScript", "wheel-sound.js")))
 write("index.html", wheel)
 
 
@@ -251,4 +255,15 @@ write("math-geometry/index.html", forward("/math-geometry/foundations/"))
 write("math-geometry/foundations/index.html", page(
     "Geometric and Mathematical Foundations · Solar Cross Calendar", "/math-geometry/foundations/",
     [("Math & Geometry", "/math-geometry/foundations/"), ("Foundations", "/math-geometry/foundations/")],
-    read("HTML", "foundations.html"), css=["foundations.css"], js=["foundations.js"]))
+    read("HTML", "foundations.html"), css=["foundations.css", "overview.css"], js=["foundations.js", "overview.js"]))
+
+
+# ---------------------------------------------------------------- assets
+
+# Only files a page actually uses are copied: the chord clips of the Overview (chord_*.mp3) and of the
+# Part 4 boxes (arr*.m4a) and of the wheel's playback (wheel_*.m4a), loaded only after a visitor turns sound on.
+sounds = DIST / "assets" / "sounds"
+shutil.rmtree(sounds, ignore_errors=True)
+sounds.mkdir(parents=True)
+for clip in sorted([*(ROOT / "03_Assets" / "Sounds").glob("chord_*.mp3"), *(ROOT / "03_Assets" / "Sounds").glob("arr*.m4a"), *(ROOT / "03_Assets" / "Sounds").glob("wheel_*.m4a")]):
+    shutil.copy2(clip, sounds / clip.name)

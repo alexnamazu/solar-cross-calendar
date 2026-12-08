@@ -31,10 +31,10 @@
             <option value="1">1 day/sec</option>
             <option value="2">2 days/sec</option>
             <option value="4" selected>4 days/sec</option>
-            <option value="8">8 days/sec</option>
-            <option value="16">16 days/sec</option>
-            <option value="32">32 days/sec</option>
-            <option value="64">64 days/sec</option>
+            <option value="7">7 days/sec · 1 week</option>
+            <option value="14">14 days/sec · 2 weeks</option>
+            <option value="28">28 days/sec · 1 month</option>
+            <option value="56">56 days/sec · 2 months</option>
           </select>
         </div>
         <span id="sc-playback-status" role="status"></span>
@@ -45,6 +45,7 @@
         <button type="button" id="sc-pause" title="Pause" aria-label="Pause">Ⅱ</button>
         <button type="button" id="sc-play-forward" title="Play forward" aria-label="Play forward" aria-pressed="false">▶</button>
         <button type="button" id="sc-step-forward" title="Next day" aria-label="Next day">▶|</button>
+        <div class="sc-sound-row"><button type="button" id="sc-sound" class="sc-sound" aria-pressed="false">Sound on</button></div>
       </div>
     </section>
     <div class="dates">
@@ -125,6 +126,9 @@
   #solar-cross-preview .playback-buttons button {min-height:34px; background:#111d2b; border:1px solid #52657c; border-radius:5px; color:#f0f2f5; cursor:pointer; font:600 13px system-ui}
   #solar-cross-preview .playback-buttons button:hover,#solar-cross-preview .playback-buttons button[aria-pressed="true"] {background:#304562; border-color:#a9d9ff}
   #solar-cross-preview .playback-buttons button:focus-visible {outline:2px solid #f4cf80; outline-offset:2px}
+#solar-cross-preview .playback-buttons .sc-sound-row {grid-column:1/-1; display:flex; gap:8px; align-items:center}
+#solar-cross-preview .playback-buttons .sc-sound {flex:1; font-weight:500}
+#solar-cross-preview .sc-sound-row .sc-vol {width:110px}
   #solar-cross-preview .dates {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
   #solar-cross-preview .date-card,#solar-cross-preview .day-card {background:#182535ed; border:1px solid #52657c; border-radius:8px; padding:11px}
   #solar-cross-preview .date-card {aspect-ratio:1; display:flex; flex-direction:column; justify-content:center}
@@ -160,6 +164,8 @@
 </style>
 <style>
 __SITE_STYLES__</style>
+<script>
+__WHEEL_SOUND__</script>
 <script>
 (() => {
   const root=document.getElementById('solar-cross-preview');
@@ -468,12 +474,14 @@ __SITE_STYLES__</style>
   }
 
   function stepDate(direction){
+    const before=rows[selected];
     const next=chronologicalIndex.get(rows[selected].d)+direction;
     if(next<0||next>=allDates.length){
       stopPlayback(next<0?'First available date':'Last available date');
       return false;
     }
     selectDate(byDate.get(allDates[next]));
+    window.WheelSound.day(rows[selected],before,playbackDirection?Number(rate.value):1);
     return true;
   }
 
@@ -497,11 +505,19 @@ __SITE_STYLES__</style>
     }
   }
 
+  // With sound on, choosing a day by hand (wedge, marker, date fields) plays that day's sound too.
+  function soundHere(){
+    const i=chronologicalIndex.get(rows[selected].d);
+    const loc=i>0&&byDate.get(allDates[i-1]);
+    window.WheelSound.day(rows[selected],loc?years[loc.yearIndex].rows[loc.index]:null,1);
+  }
   get('step-back').addEventListener('click',()=>{stopPlayback();stepDate(-1);});
   get('play-back').addEventListener('click',()=>play(-1));
   get('pause').addEventListener('click',()=>stopPlayback('Paused'));
   get('play-forward').addEventListener('click',()=>play(1));
   get('step-forward').addEventListener('click',()=>{stopPlayback();stepDate(1);});
+  const volume=SCVolume.slider();get('sound').after(volume);
+  get('sound').addEventListener('click',()=>{const on=window.WheelSound.toggle();get('sound').setAttribute('aria-pressed',String(on));get('sound').textContent=on?'Sound off':'Sound on';volume.hidden=!on;});
 
   year.addEventListener('change',()=>{
     stopPlayback();
@@ -510,18 +526,19 @@ __SITE_STYLES__</style>
     const current=rows[selected];
     const sameDay=years[target].rows.findIndex(row=>current.y && row.y===current.y);
     selectDate(sameDay<0 ? byDate.get(firstDay.d) : {yearIndex:target,index:sameDay});
+    soundHere();
   });
   civil.addEventListener('change',()=>{
     stopPlayback();
-    if(byDate.has(civil.value))selectDate(byDate.get(civil.value));
+    if(byDate.has(civil.value)){selectDate(byDate.get(civil.value));soundHere();}
     else {
       get('error').textContent=`Choose a date from ${formatDate(firstDate)} through ${formatDate(lastDate)}.`;
       get('error').hidden=false;
       civil.value=rows[selected].d;
     }
   });
-  period.addEventListener('change',()=>{stopPlayback();update(rows.findIndex(r=>r.p===period.value));});
-  day.addEventListener('change',()=>{stopPlayback();update(Number(day.value));});
+  period.addEventListener('change',()=>{stopPlayback();update(rows.findIndex(r=>r.p===period.value));soundHere();});
+  day.addEventListener('change',()=>{stopPlayback();update(Number(day.value));soundHere();});
   canvas.addEventListener('click',event=>{
     const box=canvas.getBoundingClientRect();
     const x=(event.clientX-box.left)*520/box.width,y=(event.clientY-box.top)*520/box.height;
@@ -536,12 +553,14 @@ __SITE_STYLES__</style>
     if(nearest && distance<=Math.max(7,10*520/box.width)){
       stopPlayback();
       update(nearest.index);
+      soundHere();
       return;
     }
     if(radius<wedgeInner-2||radius>207)return;
     stopPlayback();
     const angle=(Math.atan2(y-260,x-260)-start+fullTurn)%fullTurn;
     update(countedRows[Math.min(countedDayCount-1,Math.floor(angle/step))]);
+    soundHere();
   });
   new ResizeObserver(draw).observe(canvas);
   new ResizeObserver(drawBackground).observe(root);

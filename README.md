@@ -7,10 +7,12 @@ An interactive calendar by Alexandros Thurman Dimitriadis. The site covers Year 
 | Address | Page | Source |
 | --- | --- | --- |
 | `/` | Annual wheel | `01_Source/HTML/index.html` + calendar grids |
-| `/math-geometry/foundations/` | Geometric and Mathematical Foundations (3 parts, `#part-1` … `#part-3`) | `01_Source/HTML/foundations.html`, `CSS/foundations.css`, `JavaScript/foundations.js` |
+| `/math-geometry/foundations/` | Geometric and Mathematical Foundations (4 parts: `#overview`, `#choices`, `#numbers`, `#arrangements`; the old `#part-1` … `#part-3` still open their parts) | `01_Source/HTML/foundations.html`, `CSS/foundations.css` + `overview.css`, `JavaScript/foundations.js` + `overview.js` |
 | `/math-geometry/` | Forwards to Foundations (Math & Geometry has one topic for now) | made by `build.py` |
 
 Shared by every page: `CSS/palette.css` (season palette and background), `CSS/menu.css` + `JavaScript/site.js` (header and Menu). `CSS/site.css` is the base for the section pages. The Menu's categories, and the matching buttons beside the site name on the wheel, are listed in `build.py` (`MENU`); each category opens its first page directly. The wheel's day colours are computed from `palette.css` (gateway weeks more saturated, closing weeks dark).
+
+Sound (off until a visitor presses "Sound on"): `JavaScript/wheel-sound.js` for the wheel's playback, the Overview and the Part 4 boxes in their own scripts, one shared volume slider per page (`JavaScript/volume.js`). The clips are in [`03_Assets/Sounds/`](03_Assets/Sounds/) (see its README); `build.py` copies them to `dist/assets/sounds/`.
 
 The palette record is in [`02_Design/Visual_Identity/`](02_Design/Visual_Identity/).
 

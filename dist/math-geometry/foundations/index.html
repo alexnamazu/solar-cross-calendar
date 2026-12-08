@@ -72,6 +72,9 @@ h1{font-size:clamp(26px,3.4vw,40px);line-height:1.08;font-weight:600;margin:0 0 
 .sc-sections a::after{content:"›";color:var(--cross-silver-blue);font-size:15px;line-height:1}
 .sc-sections a:hover{background:rgba(169,188,208,.22);border-color:var(--cross-silver-blue);color:var(--ink)}
 .sc-sections a:focus-visible{outline:2px solid var(--cross-silver-blue);outline-offset:2px}
+/* Volume slider beside each "Sound on" button (volume.js), shown while sound is on */
+.sc-vol{width:84px;height:18px;margin:0 2px;accent-color:#A9BCD0;cursor:pointer;vertical-align:middle;flex:none}
+.sc-vol[hidden]{display:none}
 
 /* Foundations pages — split from mock-up Draft08 (2026-12-06), in original order. */
 
@@ -136,9 +139,9 @@ h1{font-size:clamp(26px,3.4vw,40px);line-height:1.08;font-weight:600;margin:0 0 
 .ghdr{display:flex;align-items:center;gap:12px;margin:0 0 2px 2px}
 .gov{min-width:56px;height:34px;padding:0 10px;border-radius:17px;background:#B16E43;color:#000;font-weight:600;font-size:17px;display:flex;align-items:center;justify-content:center}
 .ghdr span{font-size:14px;color:#C9CED6}
-.gdesc{display:block;box-sizing:border-box;overflow:hidden;transition:width .38s ease,height .38s ease;width:fit-content;max-width:92%;margin:8px auto 2px;padding:7px 16px;border:1px solid var(--line);border-radius:12px;background:rgba(17,25,34,.55);color:#fff;font-size:15px;line-height:1.45;text-align:center;min-height:22px}
+.gdesc{display:flex;align-items:center;justify-content:center;box-sizing:border-box;overflow:hidden;transition:width .38s ease;width:fit-content;max-width:92%;margin:8px auto 2px;padding:7px 16px;border:1px solid var(--line);border-radius:12px;background:rgba(17,25,34,.55);color:#fff;font-size:15px;line-height:1.45;text-align:center;min-height:22px}
 .gdesc .gdn{font-size:12.5px;color:var(--mut)}
-.gdi{transition:opacity .35s ease}.gdi.out{opacity:0}
+.gdi{transition:opacity .3s ease}.gdi.out{opacity:0}.gdesc.still{transition:none}
 @media (prefers-reduced-motion:reduce){.gdesc,.gdi{transition:none}}
 .gcv{display:block;width:100%;height:360px;touch-action:none}.gcv.rot{cursor:grab}
 .ghint{font-size:12px;color:var(--dim);text-align:center;height:16px;margin:-2px 0 8px}
@@ -167,21 +170,77 @@ h1{font-size:clamp(26px,3.4vw,40px);line-height:1.08;font-weight:600;margin:0 0 
 
 /* Website fix (not in Draft08): keep tab labels at full width on phones; the tab row scrolls sideways instead of overlapping. */
 .tabs button{flex:none}
+/* Part 4 box controls: play/pause and "Sound on" (top right of each box) */
+.gctl{margin-left:auto;display:flex;gap:6px;flex:none}
+.gctl button{font:inherit;font-size:12.5px;background:rgba(17,25,34,.5);color:#C9D3DE;border:1px solid rgba(201,206,214,.3);border-radius:8px;padding:3px 9px;min-height:30px;min-width:34px;cursor:pointer}
+.gctl button:hover{border-color:#A9BCD0}
+.gctl .gsn[aria-pressed=true]{border-color:rgba(169,188,208,.7);background:rgba(169,188,208,.14);color:#EDEFF3}
+.gctl button:focus-visible{outline:2px solid #A9BCD0;outline-offset:2px}
+.ghdr,#cards364 .hdr{flex-wrap:wrap}
+
+/* Foundations · Part 1 · Overview (from prototype Intro_Draft03, 2026-12-07) */
+.ovw{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:14px}
+@media (max-width:899px){.ovw{grid-template-columns:1fr;gap:14px}}
+#stage{position:relative;height:560px;border:1px solid rgba(201,206,214,.18);border-radius:14px;background:rgba(17,25,34,.35);overflow:hidden}
+@media (max-width:599px){#stage{height:390px}}
+#stage .ly{position:absolute;inset:0;opacity:0;transition:opacity .7s ease;pointer-events:none}
+#stage .ly.on{opacity:1;pointer-events:auto}
+#lyA canvas{width:100%;height:100%;display:block;cursor:pointer}
+#lyC .card{border:0;padding:0;background:none;height:100%;max-width:none}
+#lyC .hdr,#lyC .gdesc,#lyC .key,#lyC .hint,#lyC .bts{display:none}
+#lyC .cv{display:block;width:100%;height:100%}
+#capS{text-align:center;font-size:16px;color:#EDEFF3;min-height:24px;margin:12px 4px 4px;transition:opacity .3s}
+#ctl{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0 4px;flex-wrap:wrap}
+#ctl .b{font:inherit;background:rgba(17,25,34,.5);color:#EDEFF3;border:1px solid rgba(201,206,214,.3);border-radius:10px;padding:5px 12px;cursor:pointer;min-width:42px;min-height:34px;font-size:15px}
+#ctl .b:hover{border-color:#A9BCD0}
+#ctl .snd{font-size:13.5px;color:#C9D3DE}
+#ctl .snd[aria-pressed=true]{border-color:rgba(169,188,208,.7);background:rgba(169,188,208,.14);color:#EDEFF3}
+#ctl .b:focus-visible,#dots button:focus-visible{outline:2px solid #A9BCD0;outline-offset:2px}
+#dots{display:flex;gap:6px;margin:0 4px}
+#dots button{width:11px;height:11px;min-width:0;padding:0;border-radius:50%;background:transparent;border:1px solid rgba(201,206,214,.45);cursor:pointer}
+#dots button.on{background:#E1C156;border-color:#E1C156}
+#info{border:1px solid rgba(201,206,214,.18);border-radius:14px;background:rgba(17,25,34,.35);padding:18px 20px;min-height:300px}
+@media (max-width:899px){#info{min-height:0}}
+#info .ct{font-size:13px;color:#A9BCD0;display:flex;justify-content:space-between;gap:8px}
+#info h3{font-size:21px;font-weight:600;margin:6px 0 10px;color:#EDEFF3}
+#info .tx p{font-size:15.5px;line-height:1.62;color:#D9E1EA;margin:0 0 10px}
+#info .more{margin-top:12px;font-size:13.5px;border-top:1px solid rgba(201,206,214,.15);padding-top:10px}
+#info .more a{color:#A9BCD0;text-decoration:none}
+#info .more a:hover{color:#EDEFF3;text-decoration:underline}
+#info table{border-collapse:collapse;margin:6px 0 10px;font-size:14.5px;color:#D9E1EA}
+#info td{padding:4px 10px 4px 0;vertical-align:middle}
+#info .chip{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:24px;padding:0 6px;border-radius:12px;color:#000;font-weight:600;font-size:13px}
+#info .fade{transition:opacity .3s}
 
 </style>
 </head>
 <body>
-<header class="sc-site"><a class="sc-brand" href="/">Solar Cross Calendar</a><nav class="sc-crumb" aria-label="Breadcrumb"><span aria-hidden="true">›</span><a href="/math-geometry/foundations/" aria-current="page">Math & Geometry</a><span aria-hidden="true">›</span><a href="/math-geometry/foundations/" aria-current="page">Foundations</a></nav><details class="sc-menu"><summary>Menu</summary><nav aria-label="Site"><a href="/">Home · Annual wheel</a><hr><a class="sc-cat" href="/math-geometry/foundations/" aria-current="page">Math & Geometry</a><a class="sc-sub" href="/math-geometry/foundations/#part-1">1 · Fundamental choices</a><a class="sc-sub" href="/math-geometry/foundations/#part-2">2 · Structural numbers</a><a class="sc-sub" href="/math-geometry/foundations/#part-3">3 · Geometric arrangements</a></nav></details></header>
-<!-- Foundations pages body — split from mock-up Draft08 (2026-12-06). Built into dist/math-geometry/foundations/ by build.py. -->
+<header class="sc-site"><a class="sc-brand" href="/">Solar Cross Calendar</a><nav class="sc-crumb" aria-label="Breadcrumb"><span aria-hidden="true">›</span><a href="/math-geometry/foundations/" aria-current="page">Math & Geometry</a><span aria-hidden="true">›</span><a href="/math-geometry/foundations/" aria-current="page">Foundations</a></nav><details class="sc-menu"><summary>Menu</summary><nav aria-label="Site"><a href="/">Home · Annual wheel</a><hr><a class="sc-cat" href="/math-geometry/foundations/" aria-current="page">Math & Geometry</a><a class="sc-sub" href="/math-geometry/foundations/#overview">1 · Overview</a><a class="sc-sub" href="/math-geometry/foundations/#choices">2 · Fundamental choices</a><a class="sc-sub" href="/math-geometry/foundations/#numbers">3 · Structural numbers</a><a class="sc-sub" href="/math-geometry/foundations/#arrangements">4 · Geometric arrangements</a></nav></details></header>
+<!-- Foundations pages body — split from mock-up Draft08 (2026-12-06); Part 1 · Overview from Intro_Draft03 (2026-12-07). Built into dist/math-geometry/foundations/ by build.py. -->
 <div class="wrap">
 <nav class="tabs" role="tablist">
-<button role="tab" aria-selected="true" data-p="1">1 · Fundamental choices</button>
-<button role="tab" aria-selected="false" data-p="2">2 · Structural numbers</button>
-<button role="tab" aria-selected="false" data-p="3">3 · Geometric arrangements</button>
+<button role="tab" aria-selected="true" data-p="1">1 · Overview</button>
+<button role="tab" aria-selected="false" data-p="2">2 · Fundamental choices</button>
+<button role="tab" aria-selected="false" data-p="3">3 · Structural numbers</button>
+<button role="tab" aria-selected="false" data-p="4">4 · Geometric arrangements</button>
 </nav>
 <main id="p1">
 <h1>Geometric and Mathematical Foundations</h1>
-<p class="kick">Part 1 of 3 · 2 fundamental choices</p>
+<p class="kick">Part 1 of 4 · Overview in 13 steps</p>
+<p class="intro">From 365¼ days to 1 shape: the 2 choices, the numbers they create, and the geometry those numbers make. Each step is explained in detail on the next 3 pages.</p>
+<div class="ovw">
+<div>
+<div id="stage"><div class="ly on" id="lyA"><canvas id="cvA" aria-label="Animation of the 364 days of the Solar Cross Calendar. Click to pause or play."></canvas></div><div class="ly" id="lyC"></div></div>
+<div id="capS" aria-live="polite"></div>
+<div id="ctl"><button class="b" id="bp" aria-label="Previous step">‹</button><button class="b" id="bpl" aria-label="Pause">❚❚</button><button class="b" id="bn" aria-label="Next step">›</button><button class="b snd" id="bsn" aria-pressed="false">Sound on</button><div id="dots" role="group" aria-label="Steps"></div></div>
+</div>
+<aside id="info" aria-live="polite"><div class="fade" id="infoIn"><div class="ct"><span id="iTg"></span><span id="iNo"></span></div><h3 id="iTt"></h3><div class="tx" id="iTx"></div><div class="more"><a id="iMore" href="#choices"></a></div></div></aside>
+</div>
+<div class="nx"><button data-go="2">Next · Fundamental choices →</button></div>
+</main>
+<main id="p2" hidden>
+<h1>Fundamental choices</h1>
+<p class="kick">Part 2 of 4 · 2 fundamental choices</p>
 <p class="intro">The Solar Cross Calendar rests on 2 fundamental choices. Everything else in the system follows from them.</p>
 
 <section class="ch">
@@ -209,11 +268,11 @@ h1{font-size:clamp(26px,3.4vw,40px);line-height:1.08;font-weight:600;margin:0 0 
 </div>
 </section>
 
-<div class="nx"><button data-go="2">Next · Structural numbers →</button></div>
+<div class="nx"><button data-go="3">Next · Structural numbers →</button></div>
 </main>
-<main id="p2" hidden>
+<main id="p3" hidden>
 <h1>Structural numbers</h1>
-<p class="kick">Part 2 of 3 · Primary numbers, product numbers, total days</p>
+<p class="kick">Part 3 of 4 · Primary numbers, product numbers, total days</p>
 <div class="mc" id="metatron"></div>
 <div class="tb" id="tb"></div>
 <div class="catw" id="cat"></div>
@@ -226,10 +285,10 @@ h1{font-size:clamp(26px,3.4vw,40px);line-height:1.08;font-weight:600;margin:0 0 
 <p>Each product number, multiplied by the remaining primary number, gives the total of 364 days:</p>
 <ul><li><span class="dot" style="background:#E1C156">364</span>4 × 91 = 364, 4 seasons of 91 days</li><li><span class="dot" style="background:#E1C156">364</span>7 × 52 = 364, 52 weeks of 7 days</li><li><span class="dot" style="background:#E1C156">364</span>13 × 28 = 364, 13 months of 28 days</li></ul>
 </div></section>
-<div class="nx"><button data-go="3">Next · Geometric arrangements →</button></div></main>
-<main id="p3" hidden>
+<div class="nx"><button data-go="4">Next · Geometric arrangements →</button></div></main>
+<main id="p4" hidden>
 <h1>Geometric arrangements</h1>
-<p class="kick">Part 3 of 3 · Circles and spheres</p>
+<p class="kick">Part 4 of 4 · Circles and spheres</p>
 <p class="gintro">The structural numbers can be arranged as touching circles and spheres. Choose an arrangement under each number to watch it form.</p>
 <div class="gsh">Primary number geometric arrangements</div>
 <div class="gcards" id="gcards"></div>
@@ -242,22 +301,73 @@ h1{font-size:clamp(26px,3.4vw,40px);line-height:1.08;font-weight:600;margin:0 0 
 
 <footer class="sc-foot">Texts and graphics © 2026 Alexandros Thurman Dimitriadis, licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Website code: MIT. Calendar data: CC BY 4.0. <a href="https://github.com/alexnamazu/solar-cross-calendar">Source on GitHub</a>.</footer>
 <script>
-// Foundations pages — split from mock-up Draft08 (2026-12-06).
+// Site-wide sound volume (0–1), shared by every "Sound on" control on the page. It starts at half on every visit.
+// slider() makes a small range input that appears beside a Sound button while sound is on.
+window.SCVolume=window.SCVolume||(()=>{let v=.5;const fns=new Set(),inputs=new Set();
+function set(x,from){v=x;inputs.forEach(i=>{if(i!==from)i.value=Math.round(x*100);});fns.forEach(f=>f(v));}
+function slider(){const i=document.createElement('input');i.type='range';i.min='0';i.max='100';i.step='1';i.value=String(Math.round(v*100));i.className='sc-vol';
+i.setAttribute('aria-label','Volume');i.hidden=true;i.addEventListener('input',()=>set(i.value/100,i));inputs.add(i);return i;}
+return{get:()=>v,set,slider,onChange:f=>fns.add(f)};})();
+
+// Foundations pages — split from mock-up Draft08 (2026-12-06); Part 1 · Overview added 2026-12-07 (overview.js).
 {
-function descSet(box,html,anim){const inner=box.firstElementChild;if(!inner)return;if(!anim||!box.offsetWidth||!inner.innerHTML){inner.innerHTML=html;box.style.width='';box.style.height='';return;}
-const m=box.cloneNode(true);m.removeAttribute('aria-live');m.style.cssText='position:absolute;visibility:hidden;left:-9999px;top:0;width:auto;height:auto;transition:none';m.style.maxWidth=Math.round(box.parentNode.clientWidth*.92)+'px';m.firstElementChild.className='gdi';m.firstElementChild.innerHTML=html;document.body.appendChild(m);const R=m.getBoundingClientRect(),W=Math.ceil(R.width)+2,H=Math.ceil(R.height);m.remove();
-box.style.width=box.offsetWidth+'px';box.style.height=box.offsetHeight+'px';void box.offsetWidth;inner.classList.add('out');box.style.width=W+'px';box.style.height=H+'px';clearTimeout(box._t);clearTimeout(box._t2);
-box._t=setTimeout(()=>{inner.innerHTML=html;inner.classList.remove('out');box._t2=setTimeout(()=>{box.style.width='';box.style.height='';},420);},400);}
-window.addEventListener('resize',()=>document.querySelectorAll('.gdesc').forEach(b=>{b.style.width='';b.style.height='';}));
+var BOXRM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Description box above each Part 4 shape. Its height stays fixed (the tallest description of
+// that number at the current width), so nothing below it moves. On a change: the text fades out,
+// then the box changes only its width, then the new text fades in.
+function descMeasure(box,html){const m=box.cloneNode(true);m.removeAttribute('aria-live');
+m.style.cssText='position:absolute;visibility:hidden;left:-9999px;top:0;width:auto;height:auto;min-height:0;transition:none';
+const ps=getComputedStyle(box.parentNode),cw=box.parentNode.clientWidth-parseFloat(ps.paddingLeft)-parseFloat(ps.paddingRight);
+m.style.maxWidth=Math.floor(cw*.92)+'px';m.firstElementChild.className='gdi';m.firstElementChild.innerHTML=html;
+document.body.appendChild(m);const R=m.getBoundingClientRect();m.remove();return[Math.ceil(R.width)+2,Math.ceil(R.height)];}
+function descFit(box){const pw=box.parentNode&&box.parentNode.clientWidth;if(!pw||box._n==null)return false;
+if(box._pw!==pw){box._pw=pw;box._h=Math.max(...(GDESC[box._n]||[]).map((d,i)=>descMeasure(box,gdescHTML(box._n,i))[1]));}
+box.style.height=box._h+'px';return true;}
+function descSet(box,html,anim){const inner=box.firstElementChild;if(!inner)return;clearTimeout(box._t);clearTimeout(box._t2);
+if(!descFit(box)){inner.innerHTML=html;inner.classList.remove('out');box.style.width='';return;}
+const W=descMeasure(box,html)[0];
+if(!anim||!inner.innerHTML||BOXRM){inner.innerHTML=html;inner.classList.remove('out');box.classList.add('still');box.style.width=W+'px';void box.offsetWidth;box.classList.remove('still');return;}
+box.style.width=box.offsetWidth+'px';inner.classList.add('out');
+box._t=setTimeout(()=>{box.style.width=W+'px';box._t2=setTimeout(()=>{inner.innerHTML=html;inner.classList.remove('out');},400);},330);}
+const descFor=(box,n,i,anim)=>{box._n=n;box._i=i;descSet(box,gdescHTML(n,i),anim);};
+const descRefit=()=>document.querySelectorAll('.gdesc').forEach(b=>{if(b._n==null)return;b._pw=null;descSet(b,gdescHTML(b._n,b._i),0);});
+window.addEventListener('resize',descRefit);document.addEventListener('partshown',()=>requestAnimationFrame(descRefit));
 const GDESC={
 4:[['4 weeks arranged in a line'],['4 weeks arranged in a square pattern'],['4 weeks arranged in a diamond pattern'],['4 weeks arranged in a triangle pattern'],['4 weeks arranged in a 3D tetrahedron pattern']],
-7:[['7 days arranged in a line'],['7 days arranged in a hexagon pattern'],['7 days arranged in a Seed of Life pattern'],['7 days arranged in a 3D octahedron pattern']],
+7:[['7 days arranged in a line'],['7 days arranged in a hexagon pattern'],['7 days arranged in a Seed of Life pattern'],['7 days arranged in a pattern of 3 spokes','1 + 3 × 2'],['7 days arranged in a 3D octahedron pattern']],
 13:[['13 months arranged in a line'],['13 months arranged in a diamond pattern'],['13 months arranged in a star pattern'],["13 months arranged in a Metatron's Cube pattern"],['13 months arranged in a 3D cuboctahedron pattern']],
-28:[['28 days arranged in a 4 × 7 grid','4 weeks of 7 days'],['28 days arranged in a triangle pattern','7 rows'],['28 days arranged in 4 hexagon patterns','4 weeks of 7 days'],['28 days arranged in 4 octahedron patterns','3D · 4 weeks of 7 days']],
+28:[['28 days arranged in a 4 × 7 grid','4 weeks of 7 days'],['28 days arranged in a triangle pattern','7 rows'],['28 days arranged in 4 patterns of 3 spokes','4 weeks of 7 days'],['28 days arranged in 4 hexagon patterns','4 weeks of 7 days'],['28 days arranged in 4 octahedron patterns','3D · 4 weeks of 7 days']],
 52:[['52 weeks arranged in a 4 × 13 grid','4 seasons of 13 weeks'],['52 weeks arranged in 4 diamond patterns','13 weeks each'],['52 weeks arranged in 4 star patterns','13 weeks each'],["52 weeks arranged in 4 Metatron's Cube patterns",'13 weeks each'],['52 weeks arranged in 4 cuboctahedron patterns','3D · 13 weeks each']],
 91:[['91 days arranged in a 7 × 13 grid','13 weeks of 7 days'],['91 days arranged in a triangle pattern','13 rows'],['91 days arranged in a star pattern of 13 hexagons','13 weeks of 7 days'],['91 days arranged in a hexagon pattern','6 rings around the centre'],['91 days arranged in a Flower of Life pattern'],["91 days arranged in a Metatron's Cube pattern of 13 hexagons",'13 weeks of 7 days'],['91 days arranged in a 3D square pyramid pattern','6 layers']],
 364:[['364 days arranged in a 52 × 7 grid','52 weeks of 7 days'],['364 days arranged in a 13 × 28 grid','13 months of 28 days · the 13th month split into 4 gateway weeks'],['364 days arranged in 4 triangle patterns','91 days per season'],['364 days arranged in 4 hexagon patterns','91 days per season'],['364 days arranged in 4 Flower of Life patterns','91 days per season'],["364 days arranged in 4 Metatron's Cube patterns",'each season 13 hexagons of 7 days'],["364 days arranged in a Metatron's Cube pattern of 13 months",'28 days each'],['364 days arranged in 4 square pyramid patterns','3D · 91 days per season'],['364 days arranged in 8 tetrahedron patterns','3D · each season 56 + 35 days'],['364 days arranged in a 3D tetrahedron pattern','12 layers']]};
 const gdescHTML=(n,i)=>{const d=(GDESC[n]||[])[i];if(!d)return'';return `<span class="gdt">${d[0]}</span>`+(d[1]?` <span class="gdn">(${d[1]})</span>`:'');};
+
+// ---- Part 4 boxes: each loops through its arrangements (from the line) while it is on screen,
+// with play/pause and "Sound on". Each arrangement plays its chord as it settles (a chord ladder:
+// 5 arrangements = A pentatonic, 7 = A major, 10 = 2 octaves of pentatonic; 03_Assets/Sounds/arr*).
+const LADDERS={5:['01_A','02_E','03_Fsharpm7','04_Dadd9','05_A69'].map(n=>'arr5_'+n),
+7:['01_A','02_E','03_Fsharpm','04_Bm7','05_Csharpm7','06_D6','07_Amaj13'].map(n=>'arr7_'+n),
+10:['01_A','02_E','03_Fsharpm7','04_Dadd9','05_Bm11','06_AonCsharp','07_E','08_Fsharpm9','09_Dmaj9','10_A69'].map(n=>'arr10_'+n)};
+const BOXES=[];
+function boxPlayer(card,hdr,count,go,isD3){
+const files=LADDERS[count]||[],ctl=document.createElement('span');ctl.className='gctl';
+ctl.innerHTML='<button class="gpp" aria-label="Pause">❚❚</button><button class="gsn" aria-pressed="false">Sound on</button>';hdr.appendChild(ctl);
+const pp=ctl.querySelector('.gpp'),sn=ctl.querySelector('.gsn'),vol=SCVolume.slider(),me={};sn.after(vol);BOXES.push(me);
+let playing=!BOXRM,want=0,held=0,settled=true,visible=false,sound=false,aud=null,last=performance.now();
+const setPlay=p=>{playing=p;pp.textContent=p?'❚❚':'▶';pp.setAttribute('aria-label',p?'Pause':'Play');held=0;};setPlay(playing);
+const fade=a=>{if(a.paused)return;a._f=1;const st=a.volume/8;const t=setInterval(()=>{a.volume=Math.max(0,a.volume-st);if(a.volume<=0){clearInterval(t);a.pause();a._f=0;}},40);};
+SCVolume.onChange(v=>{if(aud)aud.forEach(a=>{if(!a.paused&&!a._f)a.volume=.45*v;});});
+const play=k=>{if(!sound||!aud||!aud[k])return;aud.forEach((a,j)=>{if(j!==k)fade(a);});const a=aud[k];a._f=0;a.volume=.45*SCVolume.get();try{a.currentTime=0;}catch(e){}const r=a.play();if(r&&r.catch)r.catch(()=>{});};
+me.mute=()=>{if(!sound)return;sound=false;vol.hidden=true;sn.setAttribute('aria-pressed','false');sn.textContent='Sound on';if(aud)aud.forEach(fade);};
+sn.onclick=()=>{if(sound){me.mute();return;}BOXES.forEach(b=>b!==me&&b.mute());sound=true;vol.hidden=false;sn.setAttribute('aria-pressed','true');sn.textContent='Sound off';
+if(!aud)aud=files.map(f=>{const a=new Audio('/assets/sounds/'+f+'.m4a');a.preload='auto';return a;});if(settled)play(want);};
+pp.onclick=()=>setPlay(!playing);
+card.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){want=+b.dataset.i;settled=false;held=0;}});
+card.addEventListener('settle',e=>{if(e.detail!==want)return;settled=true;held=0;play(want);});
+card.querySelector('canvas').addEventListener('pointerdown',()=>{held=0;});
+if('IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(en=>{visible=en.isIntersecting;if(!visible&&sound&&aud)aud.forEach(fade);}),{threshold:.35}).observe(card);else visible=true;
+setInterval(()=>{const now=performance.now(),dt=now-last;last=now;if(!playing||!visible||!settled)return;held+=dt;
+if(held>=(isD3(want)?6500:3400)){want=(want+1)%count;settled=false;held=0;go(want);}},200);}
 const POLY={
 lw(wa,wb,d,da,db,e,t){const nA=wa>.02&&Math.abs(d-da)<=.03*da+.005,nB=wb>.02&&Math.abs(d-db)<=.03*db+.005,s=(x,a,b)=>Math.max(0,Math.min(1,(x-a)/(b-a)));if(nA&&nB)return wa*(1-e)+wb*e;if(nA)return wa*(1-s(t,0,.25));if(nB)return wb*s(t,.8,1);return 0;},
 offPoly(V,F,dl){const c=[0,0,0];V.forEach(v=>{c[0]+=v[0];c[1]+=v[1];c[2]+=v[2];});c[0]/=V.length;c[1]/=V.length;c[2]/=V.length;
@@ -376,8 +486,9 @@ const NUMS=[
 {k:'Line',pts:lineN(7),e:[1]},
 {k:'Hexagon',pts:[[0,0,0]].concat(hexAng.map(a=>ang(a,1))),e:[1]},
 {k:'Seed of Life',ol:1,pts:[[0,0,0]].concat(hexAng.map(a=>ang(a,1))),e:[1]},
+{k:'3 spokes',pts:[[0,0,0]].concat([90,210,330].flatMap(a=>[ang(a,1),ang(a,2)])),e:[1]},
 {k:'Octahedron',d3:1,pts:[[0,0,0],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],e:[1,Math.SQRT2]}]},
-{n:13,sub:'months in a year · weeks in a season',start:2,shapes:[
+{n:13,sub:'months in a year · weeks in a season',shapes:[
 {k:'Line',pts:lineN(13),e:[1]},
 {k:'Diamond',pts:flat([[0,0],[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[-1,-1],[1,-1],[2,0],[0,2],[-2,0],[0,-2]]),e:[1]},
 {k:'Star',pts:[[0,0,0]].concat(hexAng.map(a=>ang(a,1)),[0,60,120,180,240,300].map(a=>ang(a,S3))),e:[1]},
@@ -399,14 +510,15 @@ const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').m
 const host=document.getElementById('gcards');
 NUMS.forEach(N=>{
 const card=document.createElement('div');card.className='gcard';
-card.innerHTML=`<div class="ghdr"><b class="gov">${N.n}</b><span>${N.sub}</span></div><div class="gdesc" aria-live="polite"><div class="gdi"></div></div><canvas class="gcv" aria-label="Arrangements of ${N.n} circles"></canvas><div class="ghint"></div><div class="gbts">${N.shapes.map((s,i)=>`<button data-i="${i}" class="${i==(N.start||1)?'on':''}">${icon(s)}${s.k}</button>`).join('')}</div>`;
+card.innerHTML=`<div class="ghdr"><b class="gov">${N.n}</b><span>${N.sub}</span></div><div class="gdesc" aria-live="polite"><div class="gdi"></div></div><canvas class="gcv" aria-label="Arrangements of ${N.n} circles"></canvas><div class="ghint"></div><div class="gbts">${N.shapes.map((s,i)=>`<button data-i="${i}" class="${i==(N.start||0)?'on':''}">${icon(s)}${s.k}</button>`).join('')}</div>`;
 host.appendChild(card);
-const cv=card.querySelector('canvas'),ctx=cv.getContext('2d'),hint=card.querySelector('.ghint'),n=N.n,gd=card.querySelector('.gdesc');descSet(gd,gdescHTML(N.n,N.start||1),0);
-const S1=N.start||1;let FROM=S1,cur=S1,t0=0,dur=reduce?1:900,P=N.shapes[S1].pts.map(p=>p.slice()),ST=style(N.shapes[S1]),SC=0,yaw=0,pitch=0,auto=!reduce,drag=false,lx=0,ly=0,EW=N.shapes[S1].E.map(r=>r.slice()),A=null,B=null;
+const cv=card.querySelector('canvas'),ctx=cv.getContext('2d'),hint=card.querySelector('.ghint'),n=N.n,gd=card.querySelector('.gdesc');descFor(gd,N.n,N.start||0,0);
+const S1=N.start||0;let FROM=S1,cur=S1,t0=0,dur=reduce?1:900,P=N.shapes[S1].pts.map(p=>p.slice()),ST=style(N.shapes[S1]),SC=0,yaw=0,pitch=0,auto=!reduce,drag=false,lx=0,ly=0,EW=N.shapes[S1].E.map(r=>r.slice()),A=null,B=null;
 const target=i=>{const sh=N.shapes[i];return{pts:sh.pts,st:style(sh),sc:scaleFor(N,i,cv.clientWidth,cv.clientHeight),yaw:sh.d3?.6:0,pitch:sh.d3?.42:0,E:sh.E,d3:!!sh.d3};};
 function go(i){FROM=cur;A={pts:P.map(p=>p.slice()),st:{...ST},sc:SC,yaw,pitch,E:EW.map(r=>r.slice())};B=target(i);cur=i;t0=performance.now();auto=!reduce;
-card.querySelectorAll('.gbts button').forEach(b=>b.classList.toggle('on',+b.dataset.i==i));descSet(gd,gdescHTML(N.n,i),1);hint.textContent=B.d3?'Drag to rotate':'';cv.classList.toggle('rot',B.d3);}
+card.querySelectorAll('.gbts button').forEach(b=>b.classList.toggle('on',+b.dataset.i==i));descFor(gd,N.n,i,1);hint.textContent=B.d3?'Drag to rotate':'';cv.classList.toggle('rot',B.d3);}
 card.querySelector('.gbts').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i);});
+boxPlayer(card,card.querySelector('.ghdr'),N.shapes.length,go,i=>!!N.shapes[i].d3);
 cv.addEventListener('pointerdown',e=>{if(!N.shapes[cur].d3)return;drag=true;auto=false;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId);});
 cv.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-lx)*.012;pitch=Math.max(-1.3,Math.min(1.3,pitch+(e.clientY-ly)*.012));lx=e.clientX;ly=e.clientY;});
 cv.addEventListener('pointerup',()=>drag=false);cv.addEventListener('pointercancel',()=>drag=false);
@@ -416,7 +528,7 @@ if(cv.width!=Math.round(W*dpr)||cv.height!=Math.round(H*dpr)||!SC){cv.width=Math
 let TR=null;if(B){const t=Math.min(1,(now-t0)/dur),e=ease(t);TR={t,e,pts:B.pts,E:B.E};
 P=A.pts.map((p,i)=>p.map((c,j)=>c+(B.pts[i][j]-c)*e));
 ST={r:A.st.r+(B.st.r-A.st.r)*e,fill:A.st.fill+(B.st.fill-A.st.fill)*e,sph:A.st.sph+(B.st.sph-A.st.sph)*e,all:A.st.all+(B.st.all-A.st.all)*e};
-EW=A.E.map((r,i)=>r.map((v,j)=>v+(B.E[i][j]-v)*e));SC=A.sc+(B.sc-A.sc)*e;yaw=A.yaw+(B.yaw-A.yaw)*e;pitch=A.pitch+(B.pitch-A.pitch)*e;if(t>=1)B=null;}
+EW=A.E.map((r,i)=>r.map((v,j)=>v+(B.E[i][j]-v)*e));SC=A.sc+(B.sc-A.sc)*e;yaw=A.yaw+(B.yaw-A.yaw)*e;pitch=A.pitch+(B.pitch-A.pitch)*e;if(t>=1){B=null;card.dispatchEvent(new CustomEvent('settle',{detail:cur}));}}
 else if(N.shapes[cur].d3&&auto&&!drag)yaw+=.005;
 ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
 const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
@@ -458,6 +570,8 @@ const H1=[[0,0],[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]],TIPS=[[1,1],[2,-1],[1,-
 const Q4=[[-1,1],[1,1],[1,-1],[-1,-1]],SQ=[[0,1],[1,2],[2,3],[3,0]];
 function quadS(unit,d,ci){const pts=[],acc=[],L=unit.pts.length;Q4.forEach(q=>unit.pts.forEach((p,i)=>{pts.push([p[0]+q[0]*d/2,p[1]+q[1]*d/2,0]);acc.push(unit.acc[i]);}));return{pts,acc,xe:SQ.map(s=>[s[0]*L+ci,s[1]*L+ci])};}
 const hex7={pts:H1.map(p=>Pv(p[0],p[1])),acc:H1.map((p,i)=>i==0?1:0)};
+// 3 spokes: 1 centre + 3 spokes of 2 (up, lower left, lower right), copper centre
+const spoke7={pts:[[0,0]].concat([90,210,330].flatMap(a=>[1,2].map(k=>[k*Math.cos(a*Math.PI/180),k*Math.sin(a*Math.PI/180)]))),acc:[1,0,0,0,0,0,0]};
 const star13={pts:H1.concat(TIPS).map(p=>Pv(p[0],p[1])),acc:H1.concat(TIPS).map((p,i)=>i==0?1:0)};
 const met13={pts:[[0,0]].concat(H1.slice(1),H1.slice(1).map(d=>[2*d[0],2*d[1]])).map(p=>Pv(p[0],p[1])),acc:Array.from({length:13},(_,i)=>i==0?1:0)};
 const dia13=(()=>{const pts=[],acc=[];for(let x=-2;x<=2;x++)for(let y=-2;y<=2;y++)if(Math.abs(x)+Math.abs(y)<=2){pts.push([x,y]);acc.push(Math.abs(x)<=1&&Math.abs(y)<=1?1:0);}return{pts,acc};})();
@@ -473,7 +587,7 @@ function metHexS(){const D=3.2,dirs=[90,150,210,270,330,30].map(a=>[Math.cos(a*M
 const pts=[],acc=[],cen=[],xe=[];pos.forEach(p=>{cen.push(pts.length);H1.forEach((h,i)=>{const v=Pv(h[0],h[1]);pts.push([p[0]+v[0],p[1]+v[1],0]);acc.push(i==0?1:0);});});
 for(let i=0;i<13;i++)for(let j=i+1;j<13;j++)xe.push([cen[i],cen[j],1.5]);return{pts,acc,xe,metC:pos,metR:D/2,own:1};}
 const NUMS=[
-{n:28,sub:'4 × 7 · days in a month',start:0,shapes:[{k:'4 × 7 grid',...gridS(4,7)},{k:'Triangle',...tri28()},{k:'4 hexagons',...quadS(hex7,3.4,0)},{k:'4 octahedra',d3:1,...octS()}]},
+{n:28,sub:'4 × 7 · days in a month',start:0,shapes:[{k:'4 × 7 grid',...gridS(4,7)},{k:'Triangle',...tri28()},{k:'4 × 3 spokes',own:1,...quadS(spoke7,4.8,0)},{k:'4 hexagons',...quadS(hex7,3.4,0)},{k:'4 octahedra',d3:1,...octS()}]},
 {n:52,sub:'4 × 13 · weeks in a year',start:0,shapes:[{k:'4 × 13 grid',...gridS(4,13)},{k:'4 diamonds',...diaS()},{k:'4 stars',...quadS(star13,4.8,0)},{k:"4 Metatron's Cubes",grp:1,...quadS(met13,5.4,0)},{k:'4 cuboctahedra',d3:1,...cuboS()}]},
 {n:91,sub:'7 × 13 · days in a season',start:0,shapes:[{k:'7 × 13 grid',...gridS(7,13)},{k:'Triangle',...tri91()},{k:'Star of hexagons',...sohS()},{k:'Hexagon',...hex91()},{k:'Flower of Life',ol:1,...flowerS()},{k:'Metatron of 13 hexagons',...metHexS()},{k:'Square pyramid',d3:1,zoom:2.7,...pyrS()}]}];
 NUMS.forEach(N=>N.shapes.forEach(sh=>{sh.pts=sh.pts.map(p=>[p[0],p[1],p[2]||0]);const g0=sh.grp?sh.pts.map((p,i)=>Math.floor(i/13)):null;
@@ -500,12 +614,13 @@ NUMS.forEach(N=>{const start=N.start;
 const card=document.createElement('div');card.className='gcard prod';
 card.innerHTML=`<div class="ghdr"><b class="gov">${N.n}</b><span>${N.sub}</span></div><div class="gdesc" aria-live="polite"><div class="gdi"></div></div><canvas class="gcv" aria-label="Arrangements of ${N.n} circles"></canvas><div class="ghint"></div><div class="gbts">${N.shapes.map((s,i)=>`<button data-i="${i}" class="${i==start?'on':''}">${icon(s)}${s.k}</button>`).join('')}</div>`;
 host.appendChild(card);
-const cv=card.querySelector('canvas'),ctx=cv.getContext('2d'),hint=card.querySelector('.ghint'),n=N.n,gd=card.querySelector('.gdesc');descSet(gd,gdescHTML(N.n,start),0);
+const cv=card.querySelector('canvas'),ctx=cv.getContext('2d'),hint=card.querySelector('.ghint'),n=N.n,gd=card.querySelector('.gdesc');descFor(gd,N.n,start,0);
 let FROM=start,cur=start,t0=0,dur=reduce?1:1100,P0=N.shapes[start].pts.map(p=>p.slice()),AC=Float32Array.from(N.shapes[start].acc),ST=style(N.shapes[start]),SC=0,yaw=0,pitch=0,auto=!reduce,drag=false,lx=0,ly=0,EW=N.shapes[start].E.map(r=>Float32Array.from(r)),A=null,B=null;
 const target=i=>{const sh=N.shapes[i];return{pts:sh.pts,acc:sh.acc,st:style(sh),sc:scaleFor(N,i,cv.clientWidth,cv.clientHeight),yaw:sh.d3?.6:0,pitch:sh.d3?.42:0,E:sh.E,d3:!!sh.d3};};
 function go(i){FROM=cur;A={pts:P0.map(p=>p.slice()),acc:Float32Array.from(AC),st:{...ST},sc:SC,yaw,pitch,E:EW.map(r=>Float32Array.from(r))};B=target(i);cur=i;t0=performance.now();auto=!reduce;
-card.querySelectorAll('.gbts button').forEach(b=>b.classList.toggle('on',+b.dataset.i==i));descSet(gd,gdescHTML(N.n,i),1);hint.textContent=B.d3?'Drag to rotate':'';cv.classList.toggle('rot',B.d3);}
+card.querySelectorAll('.gbts button').forEach(b=>b.classList.toggle('on',+b.dataset.i==i));descFor(gd,N.n,i,1);hint.textContent=B.d3?'Drag to rotate':'';cv.classList.toggle('rot',B.d3);}
 card.querySelector('.gbts').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i);});
+boxPlayer(card,card.querySelector('.ghdr'),N.shapes.length,go,i=>!!N.shapes[i].d3);
 cv.addEventListener('pointerdown',e=>{if(!N.shapes[cur].d3)return;drag=true;auto=false;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId);});
 cv.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-lx)*.012;pitch=Math.max(-1.3,Math.min(1.3,pitch+(e.clientY-ly)*.012));lx=e.clientX;ly=e.clientY;});
 cv.addEventListener('pointerup',()=>drag=false);cv.addEventListener('pointercancel',()=>drag=false);
@@ -516,7 +631,7 @@ let TR=null;if(B){const t=Math.min(1,(now-t0)/dur),e=ease(t);TR={t,e,pts:B.pts,E
 P0=A.pts.map((p,i)=>p.map((c,j)=>c+(B.pts[i][j]-c)*e));for(let i=0;i<n;i++)AC[i]=A.acc[i]+(B.acc[i]-A.acc[i])*e;
 ST={r:A.st.r+(B.st.r-A.st.r)*e,fill:A.st.fill+(B.st.fill-A.st.fill)*e,sph:A.st.sph+(B.st.sph-A.st.sph)*e,all:A.st.all+(B.st.all-A.st.all)*e};
 for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)EW[i][j]=A.E[i][j]+(B.E[i][j]-A.E[i][j])*e;
-SC=A.sc+(B.sc-A.sc)*e;yaw=A.yaw+(B.yaw-A.yaw)*e;pitch=A.pitch+(B.pitch-A.pitch)*e;if(t>=1)B=null;}
+SC=A.sc+(B.sc-A.sc)*e;yaw=A.yaw+(B.yaw-A.yaw)*e;pitch=A.pitch+(B.pitch-A.pitch)*e;if(t>=1){B=null;card.dispatchEvent(new CustomEvent('settle',{detail:cur}));}}
 else if(N.shapes[cur].d3&&auto&&!drag)yaw+=.005;
 ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
 const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
@@ -628,15 +743,17 @@ function icon(sh){const order=sh.pts.map((p,i)=>i);let pts=sh.pts;if(sh.d3){pts=
 let mx=0,my=0;pts.forEach(p=>{mx=Math.max(mx,Math.abs(p[0]));my=Math.max(my,Math.abs(p[1]));});const r=(sh.ol?1:.5)*sh.g,sc=Math.min(20/(mx+r),13/(my+r));let s='<svg viewBox="-22 -15 44 30" aria-hidden="true">';
 order.forEach(i=>{const p=pts[i],c=rgb(colAt(sh,i));s+=sh.ol?`<circle cx="${(p[0]*sc).toFixed(1)}" cy="${(-p[1]*sc).toFixed(1)}" r="${(r*sc).toFixed(2)}" fill="none" stroke="${c}" stroke-width=".3"/>`:`<circle cx="${(p[0]*sc).toFixed(1)}" cy="${(-p[1]*sc).toFixed(1)}" r="${(sc*r*.92).toFixed(2)}" fill="${c}"/>`;});return s+'</svg>';}
 const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
-const card=document.createElement('div');card.className='card';const start=7;
+window.__N=N;window.__scaleFor=scaleFor;
+// make364(host, start): 1 interactive 364 box. Part 4 has one; the Overview (Part 1) mounts its own.
+function make364(host,start){let LASTQ=null;const card=document.createElement('div');card.className='card';
 card.innerHTML=`<div class="hdr"><b class="ov">364</b><span>${N.sub}</span></div><div class="gdesc" aria-live="polite"><div class="gdi"></div></div><canvas class="cv" aria-label="Arrangements of 364 circles"></canvas><div class="key">${['Spring','Summer','Autumn','Winter'].map((s,i)=>`<span><i style="background:${rgb(SC4[i])}"></i>${s}</span>`).join('')}</div><div class="hint">Drag to rotate</div><div class="bts">${N.shapes.map((s,i)=>`<button data-i="${i}" class="${i==start?'on':''}">${icon(s)}${s.k}</button>`).join('')}</div>`;
-document.getElementById('cards364').appendChild(card);
+host.appendChild(card);
 const cv=card.querySelector('canvas'),ctx=cv.getContext('2d'),hint=card.querySelector('.hint');cv.classList.add('rot');
 const colOf=sh=>sh.pts.map((p,i)=>colAt(sh,i)),dkOf=sh=>sh.se.map(s=>DK4[s]),dotOf=sh=>sh.se.map(s=>SC4[OPP[s]]);
 const S0=N.shapes[start];setButtons(start);
-let cur=start,t0=0,dur=1500,P0=S0.pts.map(p=>p.slice()),COL=colOf(S0),DKC=dkOf(S0).map(c=>c.slice()),DOTC=dotOf(S0).map(c=>c.slice()),ST=style(S0),SCL=0,yaw=.5,pitch=.55,auto=true,drag=false,lx=0,ly=0,EW=new Map(S0.E),OCT=N.shapes[IT].oct,A=null,B=null,WIN=null,OCTW=[0,1],RIG=null,queued=null,FROM=start;
+let cur=start,t0=0,dur=1500,P0=S0.pts.map(p=>p.slice()),COL=colOf(S0),DKC=dkOf(S0).map(c=>c.slice()),DOTC=dotOf(S0).map(c=>c.slice()),ST=style(S0),SCL=0,yaw=S0.d3?.5:0,pitch=S0.d3?.55:0,auto=true,drag=false,lx=0,ly=0,EW=new Map(S0.E),OCT=N.shapes[IT].oct,A=null,B=null,WIN=null,OCTW=[0,1],RIG=null,queued=null,FROM=start;
 const target=i=>{const sh=N.shapes[i];return{pts:sh.pts,col:colOf(sh),dk:dkOf(sh),dot:dotOf(sh),st:style(sh),sc:scaleFor(i,cv.clientWidth,cv.clientHeight),yaw:sh.d3?.5:0,pitch:sh.d3?.55:0,E:sh.E,d3:!!sh.d3};};
-function setButtons(i){{const el=card.querySelector('.gdesc');if(el)descSet(el,gdescHTML(364,i),1);}card.querySelectorAll('.bts button').forEach(b=>b.classList.toggle('on',+b.dataset.i==i));const d=!!N.shapes[i].d3;hint.textContent=d?'Drag to rotate':'';cv.classList.toggle('rot',d);}
+function setButtons(i){{const el=card.querySelector('.gdesc');if(el)descFor(el,364,i,1);}card.querySelectorAll('.bts button').forEach(b=>b.classList.toggle('on',+b.dataset.i==i));const d=!!N.shapes[i].d3;hint.textContent=d?'Drag to rotate':'';cv.classList.toggle('rot',d);}
 function go(i,fromQueue){if(!fromQueue)queued=null;
 if(i==cur&&!B)return;
 if(i==IT&&cur!=I8){queued=IT;i=I8;}
@@ -688,7 +805,7 @@ COL[i]=L3(A.col[i],B.col[i],ei);DKC[i]=L3(A.dk[i],B.dk[i],ei);DOTC[i]=L3(A.dot[i
 const ks=['r','g','fill','sph','cross','ground','met'],s={};ks.forEach(x=>s[x]=A.st[x]+(B.st[x]-A.st[x])*e);const eo=ease(sub(t,OCTW));s.oct=A.st.oct+(B.st.oct-A.st.oct)*eo;ST=s;
 EW=new Map();B.keys.forEach(kk=>{const a=A.E.get(kk)||0,b=B.E.get(kk)||0;let ee=e;if(WIN){const i=Math.floor(kk/n),j=kk%n;ee=Math.min(ease(sub(t,WIN[i])),ease(sub(t,WIN[j])));}const v=a*(1-ee)+b*ee;if(v>.02)EW.set(kk,v);});
 SCL=A.sc+(B.sc-A.sc)*e;if(!drag){yaw=A.yaw+(B.yaw-A.yaw)*e;pitch=A.pitch+(B.pitch-A.pitch)*e;}
-if(t>=1){B=null;RIG=null;WIN=null;const sh=N.shapes[cur];EW=new Map(sh.E);P0=sh.pts.map(p=>p.slice());COL=colOf(sh);DKC=dkOf(sh).map(c=>c.slice());DOTC=dotOf(sh).map(c=>c.slice());ST=style(sh);
+if(t>=1){B=null;RIG=null;WIN=null;card.dispatchEvent(new CustomEvent('settle',{detail:cur}));const sh=N.shapes[cur];EW=new Map(sh.E);P0=sh.pts.map(p=>p.slice());COL=colOf(sh);DKC=dkOf(sh).map(c=>c.slice());DOTC=dotOf(sh).map(c=>c.slice());ST=style(sh);
 if(queued!=null){const q=queued;queued=null;setTimeout(()=>go(q,true),250);}}}
 if(N.shapes[cur].d3&&auto&&!drag)yaw+=.003;
 ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
@@ -701,7 +818,7 @@ if(ST.ground>.01){const gy=GY-.5,R=RG;ctx.strokeStyle=`rgba(${XB},${.6*ST.ground
 [[[-R-1,gy,0],[R+1,gy,0]],[[0,gy,-R-1],[0,gy,R+1]]].forEach(l=>{const a=pr(l[0]),b=pr(l[1]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();});}
 drawPolys(pr,false);
 const q=P0.map((p,i)=>{const r=pr(p);return{X:r[0],Y:r[1],d:r[2],i}});
-const rr=Math.max(.5,SCL*ST.r*.95);
+const rr=Math.max(.5,SCL*ST.r*.95);LASTQ={q,rr,col:COL,W,H,cur};
 q.slice().sort((a,b)=>a.d-b.d).forEach(p=>{const col=rgb(COL[p.i]);ctx.beginPath();ctx.arc(p.X,p.Y,rr,0,Math.PI*2);
 if(ST.fill>.01){ctx.globalAlpha=ST.fill;ctx.fillStyle=col;ctx.fill();ctx.globalAlpha=1;}
 if(ST.sph>.01){const g=ctx.createRadialGradient(p.X-rr*.3,p.Y-rr*.35,0,p.X,p.Y,rr*1.04);g.addColorStop(0,'rgba(255,255,255,.08)');g.addColorStop(.45,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.55)');ctx.globalAlpha=ST.sph*ST.fill;ctx.fillStyle=g;ctx.fill();ctx.globalAlpha=1;}
@@ -719,22 +836,184 @@ if(ST.oct>.01){ctx.strokeStyle=`rgba(${MOON},${(.9*ST.oct).toFixed(3)})`;ctx.lin
 ctx.setLineDash([]);const dr=Math.max(1.1,SCL*ST.r*.12);q.forEach(p=>{ctx.fillStyle=rgb(DOTC[p.i]);ctx.beginPath();ctx.arc(p.X,p.Y,dr,0,Math.PI*2);ctx.fill();});}
 function frame(now){try{step(now);}catch(err){console.error(err);B=null;RIG=null;WIN=null;}requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
+return{card,go:i=>go(i),spheres:()=>LASTQ};}
+window.__make364=make364;
+{const b=make364(document.getElementById('cards364'),0);boxPlayer(b.card,b.card.querySelector('.hdr'),N.shapes.length,b.go,i=>!!N.shapes[i].d3);}
 })();
 
 const tabs=[...document.querySelectorAll('.tabs button')];
-const show=n=>{tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.p==n));['1','2','3'].forEach(i=>document.getElementById('p'+i).hidden=i!=n);window.scrollTo(0,0);try{history.replaceState(null,'','#part-'+n)}catch(e){}};
+// Part anchors: #overview, #choices, #numbers, #arrangements. The older #part-1…3 (before the Overview existed) keep their old meaning.
+const HASH={overview:'1',choices:'2',numbers:'3',arrangements:'4','part-1':'2','part-2':'3','part-3':'4','part-4':'4'},NAME=['','overview','choices','numbers','arrangements'];
+const show=n=>{n=String(n);tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.p==n));['1','2','3','4'].forEach(i=>document.getElementById('p'+i).hidden=i!=n);window.scrollTo(0,0);try{history.replaceState(null,'','#'+NAME[n])}catch(e){}document.dispatchEvent(new CustomEvent('partshown',{detail:n}));};
+window.__showPart=show;
+const fromHash=()=>HASH[location.hash.slice(1)];
+addEventListener('hashchange',()=>{const n=fromHash();if(n)show(n);});
 tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.p)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
-const h=(location.hash.match(/part-(\d)/)||[])[1];if(h)show(h);
+const h=fromHash();if(h)show(h);
 }
+
+// Foundations · Part 1 · Overview: 13 steps from 365¼ days to the 364 tetrahedron.
+// Steps 1–7 draw on the Overview's own canvas; at step 7 the 364 days land exactly on the
+// 4 triangles of the 364 renderer (foundations.js, make364), which then plays steps 8–13.
+// Built from prototype Intro_Draft03 (2026-12-07).
+(()=>{
+const SC=[[71,165,174],[225,193,86],[177,110,67],[99,94,141]];
+const COP=[177,110,67],COPL=[184,115,51],TEALC=[71,165,174],YEL=[225,193,86],MOON=[217,225,234],NAVY=[21,30,41];
+const shade=(c,f)=>f>0?c.map(v=>v+(255-v)*f):c.map(v=>v*(1+f));
+const sCol=d=>{const s=Math.floor(d/91),w=Math.floor((d%91)/7);let c=SC[s];if(s===3)c=shade(c,.18);if(w===0)c=shade(c,.38);else if(w===12)c=shade(c,-.38);return c;};
+const P=(a,r)=>[Math.sin(a*Math.PI/180)*r,-Math.cos(a*Math.PI/180)*r];
+const R0=92,RS=5.4,DS=1.9,DOTR=140,N=365;
+const dotOut=a=>[0,-DOTR,4,YEL,a];
+// Metatron diagram geometry (same proportions as page 2), in local units
+const MK=0.56,MD=118*MK,MR=(59-2.5)*MK,XR=15*MK;
+const mpt=(a,dist)=>[dist*Math.cos(a*Math.PI/180),-dist*Math.sin(a*Math.PI/180)];
+const MA=[90,150,210,270,330,30];
+const MPOS=[[0,0]].concat(MA.map(a=>mpt(a,MD)),MA.map(a=>mpt(a,2*MD)));
+const ROLE=['364','×','28','×','91','×','52','4','×','7','×','13','×'];
+const roleCol=t=>t==='364'?YEL:t==='×'?NAVY:(t==='4'||t==='7'||t==='13')?COP:TEALC;
+const NODE={4:MPOS[7],7:MPOS[9],13:MPOS[11]};
+const starMap=[0,1,2,3,4,5,6,7,8,9,10,11,12];
+// triangle targets taken from the live renderer, so the hand-over is seamless
+let TRI=null;
+function triT(W,H,sc){if(!window.__N)return null;const sh=__N.shapes[2],S=__scaleFor(2,W,H),lists=[[],[],[],[]];sh.pts.forEach((p,i)=>lists[sh.se[i]].push(i));
+const out=[];for(let d=0;d<364;d++){const s=Math.floor(d/91),j=d%91,p=sh.pts[lists[s][j]];out.push([p[0]*S/sc,-p[1]*S/sc,.5*sh.g*S/sc*.93,SC[s],1]);}return out;}
+const T=[
+i=>{if(i===364){const p=P(364/365.2422*360,138);return[p[0],p[1],2.6,YEL,1];}const p=P(i/365.2422*360,138);return[p[0],p[1],1.15,MOON,.85];},
+i=>{if(i===364)return dotOut(1);const c=Math.floor(i/7),k=i%7,p=P((c+.5)/52*360,R0+k*RS);return[p[0],p[1],DS,MOON,.85];},
+i=>{if(i===364)return dotOut(.9);const s=Math.floor(i/91),j=i%91,k=i%7;let c;if(j<7)c=48+s;else{const m=s*3+Math.floor((j-7)/28);c=m*4+Math.floor(((j-7)%28)/7);}const g=Math.floor(c/4),a=(c+g*1.3+.5+.65)/(52+13*1.3)*360,p=P(a,R0+k*RS);return[p[0],p[1],DS,c>=48?MOON:COPL,1];},
+i=>{if(i===364)return dotOut(.9);const s=Math.floor(i/91),w=Math.floor((i%91)/7),k=i%7,u=s*18.2+1.1+w+(w>=1)+(w>=5)+(w>=9),p=P((u+.5)/72.8*360,R0+k*RS);return[p[0],p[1],DS,sCol(i),1];},
+i=>{const gx=[-112,0,112],gy=-8,sp=19;let o=null,g=0;const hx=j=>[Math.cos((-90+60*j)*Math.PI/180)*sp,Math.sin((-90+60*j)*Math.PI/180)*sp];
+if(i<4){g=0;o=[[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5]][i].map(v=>v*sp);}
+else if(i<11){g=1;const j=i-4;o=j===0?[0,0]:hx(j-1);}
+else if(i<24){g=2;const j=i-11;if(j===0)o=[0,0];else if(j<7)o=hx(j-1);else o=[Math.cos((-60+60*(j-7))*Math.PI/180)*sp*Math.sqrt(3),Math.sin((-60+60*(j-7))*Math.PI/180)*sp*Math.sqrt(3)];}
+if(!o)return[0,gy,0,COPL,0];return[gx[g]+o[0],gy+o[1],9,COPL,1];},
+i=>{if(i<4)return[NODE[4][0],NODE[4][1],4,COP,0];if(i<11)return[NODE[7][0],NODE[7][1],4,COP,0];
+if(i<24){const q=starMap[i-11],t=ROLE[q],p=MPOS[q];return[p[0],p[1],t==='×'?XR:MR,roleCol(t),1];}return[0,0,0,YEL,0];},
+i=>TRI?TRI[i]||[0,0,0,YEL,0]:[0,0,0,YEL,0]];
+const PT=['Part 2 · Fundamental choices','Part 3 · Structural numbers','Part 4 · Geometric arrangements'],PH=['choices','numbers','arrangements'];
+const TABLE=`<table><tr><td><span class="chip" style="background:#B16E43">4</span> <span class="chip" style="background:#B16E43">7</span> <span class="chip" style="background:#B16E43">13</span></td><td>primary numbers</td></tr>
+<tr><td><span class="chip" style="background:#47A5AE">28</span></td><td>4 × 7 · days in a month</td></tr>
+<tr><td><span class="chip" style="background:#47A5AE">52</span></td><td>4 × 13 · weeks in a year</td></tr>
+<tr><td><span class="chip" style="background:#47A5AE">91</span></td><td>7 × 13 · days in a season</td></tr>
+<tr><td><span class="chip" style="background:#E1C156">364</span></td><td>4 × 91 = 7 × 52 = 13 × 28</td></tr></table>`;
+const STEPS=[
+{L:'A',s:0,ch:0,tt:'365¼ days in a year',cap:'1 orbit of the Sun: about 365¼ days.',tx:['A solar year lasts about 365.2422 days. No whole number divides it evenly, so every calendar has to decide what to do with the remainder.'],d:5000},
+{L:'A',s:1,ch:0,tt:'52 equal weeks',cap:'364 days = 52 weeks of 7, plus 1¼ days.',tx:['Setting the remainder aside leaves 364 days: exactly 52 weeks of 7 days.','The extra 1¼ days are placed outside the weeks and months as the "Day Out of Time".'],d:6600},
+{L:'A',s:2,ch:0,tt:'Choice 1 · 13 equal months',cap:'52 weeks = 13 months of 4 weeks.',tx:['The first choice is the number 13: 13 equal months of 28 days, each exactly 4 weeks.','Every month has the same shape, so every date falls on the same weekday, every year. The 13th month is shown in silver.'],d:6000},
+{L:'A',s:3,ch:0,tt:'Choice 2 · Seasonal symmetry',cap:'Each gateway week opens a season.',tx:['The second choice gives the calendar its symmetry: the 4 weeks of the 13th month become 4 gateway weeks, placed at the 2 equinoxes and the 2 solstices.','Each gateway week opens a season, followed by 3 months. Every season is the same: 13 weeks, 91 days.'],d:6400},
+{L:'A',s:4,ch:1,tt:'3 primary numbers',cap:'4, 7 and 13: a square, a hexagon and a star.',tx:['Everything in the calendar is built from 3 primary numbers: 4 (seasons, and weeks in a month), 7 (days in a week) and 13 (months).','Each one has a natural arrangement of touching circles.'],d:5600},
+{L:'A',s:5,ch:1,tt:'Product numbers and the total',cap:'On Metatron\'s Cube, the primaries build 28, 52, 91 and 364.',tx:['The 13 circles of the star open out into Metatron\'s Cube. The primary numbers sit at the outer corners, the products at the inner corners, and 364 at the centre.'],tb:1,d:8000},
+{L:'A',s:6,ch:2,tt:'4 triangles',cap:'4 seasons of 91 days on the solar cross.',tx:['91 = 1 + 2 + … + 13, so each season forms a perfect triangle of 13 rows.','The 4 seasons meet at the centre of the solar cross.'],d:6000,toC:2},
+{L:'C',c:0,ch:2,tt:'52 weeks of 7 days',cap:'The same 364 days as a grid.',tx:['52 columns of 7 days: the weeks of the year side by side, coloured by season.'],d:4800},
+{L:'C',c:5,ch:2,tt:"4 Metatron's Cubes",cap:'Each season: 13 hexagons of 7 days.',tx:["Each season's 13 weeks become 13 hexagons of 7 days, arranged as a Metatron's Cube. 4 seasons, 4 cubes."],d:5600},
+{L:'C',c:6,ch:2,tt:"13 months on Metatron's Cube",cap:'1 year: 13 triangles of 28 days.',tx:['28 = 1 + 2 + … + 7, so each month forms a triangle.',"The 13 months together form 1 large Metatron's Cube."],d:5600},
+{L:'C',c:7,ch:2,tt:'4 square pyramids',cap:'Each season: a pyramid of 91 spheres.',tx:['In 3 dimensions, 91 = 1 + 4 + 9 + 16 + 25 + 36: 6 square layers stack into a pyramid, 1 for each season.'],d:5600},
+{L:'C',c:8,ch:2,tt:'8 seasonal tetrahedra',cap:'Each season: 56 + 35 days.',tx:['Each season splits into 2 tetrahedra of spheres: 1 of 56 days and 1 of 35 days.'],d:5200},
+{L:'C',c:9,ch:2,tt:'1 tetrahedron of 364 days',cap:'1 year, 1 shape.',tx:['The 8 tetrahedra lock together into 1 tetrahedron of 12 layers.','Space arranges itself in 4, 7 and 13. The calendar uses the same numbers to divide time.'],d:9500}];
+const RG={td:1300,stg:420,ov:1100,m0:2000,m1:1500,m2:3300,l0:1000,l1:900,t0:1500,hand:1900};
+const CH=['Fundamental choices','Structural numbers','Geometric arrangements'];
+// The Overview's own 364 box (Part 4 keeps its own), starting on the 4 triangles for the hand-over.
+const lyC=document.getElementById('lyC'),box=window.__make364(lyC,2);
+const goC=k=>box.go(k);
+const cv=document.getElementById('cvA'),ctx=cv.getContext('2d');let W=0,H=0,dpr=1,SCa=1;
+function size(){W=cv.clientWidth;H=cv.clientHeight;dpr=window.devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;SCa=Math.min(W,H)/360;TRI=triT(W,H,SCa);}
+const X=new Float32Array(N),Y=new Float32Array(N),R=new Float32Array(N),Cr=new Float32Array(N),Cg=new Float32Array(N),Cb=new Float32Array(N),Al=new Float32Array(N);
+const F={x:new Float32Array(N),y:new Float32Array(N),r:new Float32Array(N),cr:new Float32Array(N),cg:new Float32Array(N),cb:new Float32Array(N),a:new Float32Array(N)};
+const setNow=s=>{for(let i=0;i<N;i++){const v=T[s](i);X[i]=v[0];Y[i]=v[1];R[i]=v[2];Cr[i]=v[3][0];Cg[i]=v[3][1];Cb[i]=v[3][2];Al[i]=v[4];}};
+const snap=()=>{for(let i=0;i<N;i++){F.x[i]=X[i];F.y[i]=Y[i];F.r[i]=R[i];F.cr[i]=Cr[i];F.cg[i]=Cg[i];F.cb[i]=Cb[i];F.a[i]=Al[i];}};
+setNow(0);snap();
+let si=0,ts=performance.now(),playing=true,aS=0,aTs=performance.now(),handed=false;
+const LA=document.getElementById('lyA');
+const dw=document.getElementById('dots');STEPS.forEach((s,k)=>{const b=document.createElement('button');b.setAttribute('aria-label','Step '+(k+1)+': '+s.tt);b.onclick=()=>goTo(k);dw.appendChild(b);});
+const $=id=>document.getElementById(id);
+function setInfo(){const s=STEPS[si],inn=$('infoIn'),cs=$('capS');inn.style.opacity=0;cs.style.opacity=0;
+setTimeout(()=>{$('iTg').textContent=CH[s.ch];$('iNo').textContent='Step '+(si+1)+' of 13';$('iTt').textContent=s.tt;
+$('iTx').innerHTML=s.tx.map(p=>'<p>'+p+'</p>').join('')+(s.tb?TABLE:'');const mo=$('iMore');mo.textContent='More on '+PT[s.ch]+' →';mo.href='#'+PH[s.ch];mo.dataset.p=s.ch+2;cs.textContent=s.cap;inn.style.opacity=1;cs.style.opacity=1;},250);
+[...dw.children].forEach((b,k)=>b.classList.toggle('on',k===si));}
+let vis='A';
+function show(layer){vis=layer;LA.classList.toggle('on',layer==='A');lyC.classList.toggle('on',layer==='C');}
+// Leaving the 364 box for steps 1–6: start from the spheres exactly where the box shows them
+// (e.g. the 364 tetrahedron at the end of the loop flows straight into the circle of step 1).
+function fromBox(){const L=box.spheres();if(!L||!L.q||L.q.length<364||Math.abs(L.W-W)>1||Math.abs(L.H-H)>1)return false;
+const se=__N.shapes[L.cur].se,lists=[[],[],[],[]];L.q.forEach(p=>lists[se[p.i]].push(p));
+for(let d=0;d<364;d++){const s=Math.floor(d/91),p=lists[s][d%91],c=L.col[p.i];X[d]=(p.X-W/2)/SCa;Y[d]=(p.Y-H/2)/SCa;R[d]=L.rr/SCa;Cr[d]=c[0];Cg[d]=c[1];Cb[d]=c[2];Al[d]=1;}
+X[364]=0;Y[364]=0;R[364]=0;Al[364]=0;return true;}
+function goTo(k){k=(k+STEPS.length)%STEPS.length;const prevK=si,s=STEPS[k],prev=STEPS[si];
+if(s.L==='A'){if(k===6&&prev.L==='C'){handed=true;show('C');goC(2);}
+else{if(vis==='C'&&!fromBox())setNow(6);snap();aS=s.s;aTs=performance.now();handed=false;show('A');
+if(k!==6)setTimeout(()=>{if(STEPS[si].L==='A'&&si!==6)goC(2);},800);}}
+else{show('C');goC(s.c);}
+si=k;ts=performance.now();setInfo();chordFor(k,prevK);}
+$('bp').onclick=()=>goTo(si-1);$('bn').onclick=()=>goTo(si+1);
+const bpl=$('bpl');function setPlay(p){playing=p;if(!p)cancelChord();bpl.textContent=p?'❚❚':'▶';bpl.setAttribute('aria-label',p?'Pause':'Play');if(p)ts=performance.now()-Math.min(performance.now()-ts,STEPS[si].d-900);}
+bpl.onclick=()=>setPlay(!playing);cv.onclick=()=>setPlay(!playing);
+$('iMore').onclick=e=>{e.preventDefault();window.__showPart(e.currentTarget.dataset.p);};
+const FONT='Avenir,"Avenir Next","Nunito Sans",system-ui,sans-serif';
+function txt(s,x,y,sz,col,al,wt){if(al<=0)return;ctx.globalAlpha=al;ctx.fillStyle=col;ctx.font=(wt||600)+' '+sz+'px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s,x,y);ctx.globalAlpha=1;}
+function axes(al){ctx.globalAlpha=al*.85;ctx.strokeStyle='#A9BCD0';ctx.lineWidth=1.2/SCa;for(let a=0;a<4;a++){const p1=P(a*90,40),p2=P(a*90,128);ctx.beginPath();ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1]);ctx.stroke();}ctx.beginPath();ctx.arc(0,0,40,0,7);ctx.stroke();ctx.globalAlpha=1;}
+const clamp=v=>Math.max(0,Math.min(1,v)),ease=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
+function metLines(al){if(al<=0)return;const lw=1/SCa;ctx.lineCap='round';
+ctx.globalAlpha=al*.22;ctx.strokeStyle='#C9CED6';ctx.lineWidth=.8*lw;ctx.setLineDash([3*lw,3*lw]);for(let i=0;i<13;i++)for(let j=i+1;j<13;j++){ctx.beginPath();ctx.moveTo(MPOS[i][0],MPOS[i][1]);ctx.lineTo(MPOS[j][0],MPOS[j][1]);ctx.stroke();}ctx.setLineDash([]);
+ctx.globalAlpha=al*.5;ctx.lineWidth=1.1*lw;MPOS.forEach(p=>{ctx.beginPath();ctx.arc(p[0],p[1],MD/2,0,7);ctx.stroke();});
+ctx.globalAlpha=al*.85;ctx.strokeStyle='#D9E1EA';ctx.lineWidth=1.5*lw;const O=MPOS.slice(7);ctx.beginPath();O.forEach((p,k)=>k?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.stroke();
+[0,2,4].forEach(k=>{ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(O[k][0],O[k][1]);ctx.stroke();});[1,3,5].forEach(k=>{ctx.beginPath();ctx.moveTo(O[k][0],O[k][1]);ctx.lineTo(MPOS[1+k][0],MPOS[1+k][1]);ctx.stroke();});
+const tri=(a,c,w)=>{ctx.globalAlpha=al;ctx.strokeStyle=c;ctx.lineWidth=w*lw;ctx.beginPath();a.forEach((p,k)=>k?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.stroke();};
+tri([MPOS[7],MPOS[9],MPOS[11]],'#E1C156',3);tri([MPOS[2],MPOS[4],MPOS[6]],'#8A84C2',2.4);ctx.globalAlpha=1;}
+function metText(al){if(al<=0)return;ROLE.forEach((t,q)=>{const p=MPOS[q];if(t==='×'){ctx.globalAlpha=al*.85;ctx.strokeStyle='#D9E1EA';ctx.lineWidth=1.3/SCa;ctx.beginPath();ctx.arc(p[0],p[1],XR,0,7);ctx.stroke();txt('×',p[0],p[1]+.5,11,'#D9E1EA',al,400);}
+else{ctx.globalAlpha=al;const c=t==='364'?'#A9891E':(t==='4'||t==='7'||t==='13')?'#603B24':'#265A5E';ctx.strokeStyle=c;ctx.lineWidth=2.2/SCa;ctx.beginPath();ctx.arc(p[0],p[1],MR,0,7);ctx.stroke();txt(t,p[0],p[1]+1,t.length>2?18:21,'#000',al,600);}});ctx.globalAlpha=1;}
+function crossRing(al){if(al<=0||!window.__N)return;const S=__scaleFor(2,W,H)/SCa,Rr=__N.shapes[2].crossR*S;ctx.globalAlpha=al*.6;ctx.strokeStyle='#A9BCD0';ctx.lineWidth=1.2/SCa;ctx.setLineDash([5/SCa,5/SCa]);ctx.beginPath();ctx.arc(0,0,Rr,0,7);ctx.stroke();ctx.setLineDash([]);const e=Rr+12/SCa;ctx.beginPath();ctx.moveTo(0,-e);ctx.lineTo(0,e);ctx.moveTo(-e,0);ctx.lineTo(e,0);ctx.stroke();ctx.globalAlpha=1;}
+const OV=[
+(el,al)=>{txt('365¼',0,-8,36,'#EDEFF3',al);txt('days in a year',0,22,14,'#AEB6C4',al,400);},
+(el,al)=>{txt('364',0,-8,36,'#EDEFF3',al);txt('days',0,20,13,'#AEB6C4',al,400);const m=ease(clamp((el-RG.m0)/RG.m1));txt('+ 1¼',0,40+(-DOTR-16-40)*m,14,'#E1C156',al);txt('"Day Out of Time"',0,-DOTR-31,11,'#E1C156',clamp((el-RG.m2)/500),400);},
+(el,al)=>{txt('13',0,-14,34,'#EDEFF3',al);txt('equal months',0,12,13,'#AEB6C4',al,400);txt('of 28 days',0,28,13,'#AEB6C4',al,400);txt('"Day Out of Time"',0,-DOTR-17,10,'#E1C156',al*.8,400);},
+(el,al)=>{axes(al);txt('"Day Out of Time"',0,-DOTR-17,10,'#E1C156',al*.8,400);},
+(el,al)=>{[['4','square',-112],['7','hexagon',0],['13','star',112]].forEach(([n,w,x])=>{txt(n,x,62,22,'#C98A55',al);txt(w,x,84,12,'#AEB6C4',al,400);});},
+(el,al)=>{metLines(clamp((el-RG.l0)/RG.l1));},
+(el,al)=>{crossRing(clamp((el-RG.l0)/RG.l1));}];
+const OV2=[,,,,,(el,al)=>{metText(clamp((el-RG.t0)/600));},];
+let last=performance.now();
+function frame(now){const dt=now-last;last=now;
+if(cv.clientWidth<20){ts+=dt;aTs+=dt;requestAnimationFrame(frame);return;}
+if(cv.clientWidth!==W||cv.clientHeight!==H)size();if(!TRI&&window.__N)TRI=triT(W,H,SCa);
+const el=now-aTs,tf=T[aS];
+for(let i=0;i<N;i++){const v=tf(i);const e=ease(clamp((el-(i/N)*RG.stg)/RG.td));X[i]=F.x[i]+(v[0]-F.x[i])*e;Y[i]=F.y[i]+(v[1]-F.y[i])*e;R[i]=F.r[i]+(v[2]-F.r[i])*e;Cr[i]=F.cr[i]+(v[3][0]-F.cr[i])*e;Cg[i]=F.cg[i]+(v[3][1]-F.cg[i])*e;Cb[i]=F.cb[i]+(v[3][2]-F.cb[i])*e;Al[i]=F.a[i]+(v[4]-F.a[i])*e;}
+ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.setTransform(dpr*SCa,0,0,dpr*SCa,dpr*W/2,dpr*H/2);
+const oa=clamp((el-RG.ov)/500);OV[aS](el,oa);
+for(let i=0;i<N;i++){if(Al[i]<.01||R[i]<.05)continue;ctx.globalAlpha=Al[i];ctx.fillStyle='rgb('+(Cr[i]|0)+','+(Cg[i]|0)+','+(Cb[i]|0)+')';ctx.beginPath();ctx.arc(X[i],Y[i],R[i],0,6.2832);ctx.fill();}
+ctx.globalAlpha=1;if(OV2[aS])OV2[aS](el,oa);
+const s=STEPS[si];if(s.toC!==undefined&&!handed&&LA.classList.contains('on')&&el>RG.hand){handed=true;show('C');}
+if(playing&&now-ts>s.d)goTo(si+1);
+requestAnimationFrame(frame);}
+
+// ---- Sound: off by default; when on, each step plays its chord as its shape settles.
+const CHORDS=['01_A','02_Fsharp','03_Bm','04_C','05_Csharpm7','06_D6','07_B7','08_E6','09_Csharp7','10_Fsharpm9','11_Gmaj9','12_E13','13_A69'],VOL=.45;
+let soundOn=false,AUD=null,chordT=null;
+const bsn=$('bsn'),vol=SCVolume.slider();bsn.after(vol);
+SCVolume.onChange(v=>{if(AUD)AUD.forEach(a=>{if(!a.paused&&!a._f)a.volume=VOL*v;});});
+function loadChords(){if(AUD)return;AUD=CHORDS.map(n=>{const a=new Audio('/assets/sounds/chord_'+n+'.mp3');a.preload='auto';a.volume=VOL;return a;});}
+function fade(a){if(a.paused)return;a._f=1;const st=a.volume/8;const t=setInterval(()=>{a.volume=Math.max(0,a.volume-st);if(a.volume<=0){clearInterval(t);a.pause();a._f=0;}},40);}
+function cancelChord(){clearTimeout(chordT);chordT=null;}
+function fadeAll(){cancelChord();if(AUD)AUD.forEach(fade);}
+function play(k){if(!soundOn||!AUD)return;AUD.forEach((a,j)=>{if(j!==k)fade(a);});const a=AUD[k];a._f=0;a.volume=VOL*SCVolume.get();try{a.currentTime=0;}catch(e){}const p=a.play();if(p&&p.catch)p.catch(()=>{});}
+// When the shape of step k settles after coming from step p (ms).
+function settle(k,p){const s=STEPS[k];if(s.L==='A')return RG.td+RG.stg;if(k===12)return p===11?4400:1500+250+4400;return 1500;}
+function chordFor(k,p){cancelChord();if(!soundOn)return;chordT=setTimeout(()=>play(k),settle(k,p));}
+bsn.onclick=()=>{soundOn=!soundOn;bsn.setAttribute('aria-pressed',soundOn);bsn.textContent=soundOn?'Sound off':'Sound on';vol.hidden=!soundOn;
+if(soundOn){loadChords();play(si);}else fadeAll();};
+window.__ov={goTo,setPlay,steps:STEPS,step:()=>si,playing:()=>playing,sound:()=>soundOn};
+// Reduced motion: start paused; the visitor steps through by hand.
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)setPlay(false);
+// While another part is open the Overview is frozen (see frame); leaving it also fades out any chord.
+document.addEventListener('partshown',e=>{if(e.detail!=='1')fadeAll();});
+setInfo();requestAnimationFrame(frame);
+})();
 
 // Site Menu: close the <details> menu on Escape, on a click outside it, or after choosing a link.
 (()=>{const m=document.querySelector('.sc-menu');if(!m)return;
 document.addEventListener('click',e=>{if(m.open&&!m.contains(e.target))m.open=false;});
 m.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>{m.open=false;}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.open){m.open=false;m.querySelector('summary').focus();}});})();
-// Part links (#part-2 …) also switch the tab when the page is already open.
-addEventListener('hashchange',()=>{const n=(location.hash.match(/part-(\d)/)||[])[1];const b=n&&document.querySelector('.tabs button[data-p="'+n+'"]');if(b)b.click();});
 
 </script>
 </body>

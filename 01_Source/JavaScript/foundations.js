@@ -1,19 +1,62 @@
-// Foundations pages — split from mock-up Draft08 (2026-12-06).
+// Foundations pages — split from mock-up Draft08 (2026-12-06); Part 1 · Overview added 2026-12-07 (overview.js).
 {
-function descSet(box,html,anim){const inner=box.firstElementChild;if(!inner)return;if(!anim||!box.offsetWidth||!inner.innerHTML){inner.innerHTML=html;box.style.width='';box.style.height='';return;}
-const m=box.cloneNode(true);m.removeAttribute('aria-live');m.style.cssText='position:absolute;visibility:hidden;left:-9999px;top:0;width:auto;height:auto;transition:none';m.style.maxWidth=Math.round(box.parentNode.clientWidth*.92)+'px';m.firstElementChild.className='gdi';m.firstElementChild.innerHTML=html;document.body.appendChild(m);const R=m.getBoundingClientRect(),W=Math.ceil(R.width)+2,H=Math.ceil(R.height);m.remove();
-box.style.width=box.offsetWidth+'px';box.style.height=box.offsetHeight+'px';void box.offsetWidth;inner.classList.add('out');box.style.width=W+'px';box.style.height=H+'px';clearTimeout(box._t);clearTimeout(box._t2);
-box._t=setTimeout(()=>{inner.innerHTML=html;inner.classList.remove('out');box._t2=setTimeout(()=>{box.style.width='';box.style.height='';},420);},400);}
-window.addEventListener('resize',()=>document.querySelectorAll('.gdesc').forEach(b=>{b.style.width='';b.style.height='';}));
+var BOXRM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Description box above each Part 4 shape. Its height stays fixed (the tallest description of
+// that number at the current width), so nothing below it moves. On a change: the text fades out,
+// then the box changes only its width, then the new text fades in.
+function descMeasure(box,html){const m=box.cloneNode(true);m.removeAttribute('aria-live');
+m.style.cssText='position:absolute;visibility:hidden;left:-9999px;top:0;width:auto;height:auto;min-height:0;transition:none';
+const ps=getComputedStyle(box.parentNode),cw=box.parentNode.clientWidth-parseFloat(ps.paddingLeft)-parseFloat(ps.paddingRight);
+m.style.maxWidth=Math.floor(cw*.92)+'px';m.firstElementChild.className='gdi';m.firstElementChild.innerHTML=html;
+document.body.appendChild(m);const R=m.getBoundingClientRect();m.remove();return[Math.ceil(R.width)+2,Math.ceil(R.height)];}
+function descFit(box){const pw=box.parentNode&&box.parentNode.clientWidth;if(!pw||box._n==null)return false;
+if(box._pw!==pw){box._pw=pw;box._h=Math.max(...(GDESC[box._n]||[]).map((d,i)=>descMeasure(box,gdescHTML(box._n,i))[1]));}
+box.style.height=box._h+'px';return true;}
+function descSet(box,html,anim){const inner=box.firstElementChild;if(!inner)return;clearTimeout(box._t);clearTimeout(box._t2);
+if(!descFit(box)){inner.innerHTML=html;inner.classList.remove('out');box.style.width='';return;}
+const W=descMeasure(box,html)[0];
+if(!anim||!inner.innerHTML||BOXRM){inner.innerHTML=html;inner.classList.remove('out');box.classList.add('still');box.style.width=W+'px';void box.offsetWidth;box.classList.remove('still');return;}
+box.style.width=box.offsetWidth+'px';inner.classList.add('out');
+box._t=setTimeout(()=>{box.style.width=W+'px';box._t2=setTimeout(()=>{inner.innerHTML=html;inner.classList.remove('out');},400);},330);}
+const descFor=(box,n,i,anim)=>{box._n=n;box._i=i;descSet(box,gdescHTML(n,i),anim);};
+const descRefit=()=>document.querySelectorAll('.gdesc').forEach(b=>{if(b._n==null)return;b._pw=null;descSet(b,gdescHTML(b._n,b._i),0);});
+window.addEventListener('resize',descRefit);document.addEventListener('partshown',()=>requestAnimationFrame(descRefit));
 const GDESC={
 4:[['4 weeks arranged in a line'],['4 weeks arranged in a square pattern'],['4 weeks arranged in a diamond pattern'],['4 weeks arranged in a triangle pattern'],['4 weeks arranged in a 3D tetrahedron pattern']],
-7:[['7 days arranged in a line'],['7 days arranged in a hexagon pattern'],['7 days arranged in a Seed of Life pattern'],['7 days arranged in a 3D octahedron pattern']],
+7:[['7 days arranged in a line'],['7 days arranged in a hexagon pattern'],['7 days arranged in a Seed of Life pattern'],['7 days arranged in a pattern of 3 spokes','1 + 3 × 2'],['7 days arranged in a 3D octahedron pattern']],
 13:[['13 months arranged in a line'],['13 months arranged in a diamond pattern'],['13 months arranged in a star pattern'],["13 months arranged in a Metatron's Cube pattern"],['13 months arranged in a 3D cuboctahedron pattern']],
-28:[['28 days arranged in a 4 × 7 grid','4 weeks of 7 days'],['28 days arranged in a triangle pattern','7 rows'],['28 days arranged in 4 hexagon patterns','4 weeks of 7 days'],['28 days arranged in 4 octahedron patterns','3D · 4 weeks of 7 days']],
+28:[['28 days arranged in a 4 × 7 grid','4 weeks of 7 days'],['28 days arranged in a triangle pattern','7 rows'],['28 days arranged in 4 patterns of 3 spokes','4 weeks of 7 days'],['28 days arranged in 4 hexagon patterns','4 weeks of 7 days'],['28 days arranged in 4 octahedron patterns','3D · 4 weeks of 7 days']],
 52:[['52 weeks arranged in a 4 × 13 grid','4 seasons of 13 weeks'],['52 weeks arranged in 4 diamond patterns','13 weeks each'],['52 weeks arranged in 4 star patterns','13 weeks each'],["52 weeks arranged in 4 Metatron's Cube patterns",'13 weeks each'],['52 weeks arranged in 4 cuboctahedron patterns','3D · 13 weeks each']],
 91:[['91 days arranged in a 7 × 13 grid','13 weeks of 7 days'],['91 days arranged in a triangle pattern','13 rows'],['91 days arranged in a star pattern of 13 hexagons','13 weeks of 7 days'],['91 days arranged in a hexagon pattern','6 rings around the centre'],['91 days arranged in a Flower of Life pattern'],["91 days arranged in a Metatron's Cube pattern of 13 hexagons",'13 weeks of 7 days'],['91 days arranged in a 3D square pyramid pattern','6 layers']],
 364:[['364 days arranged in a 52 × 7 grid','52 weeks of 7 days'],['364 days arranged in a 13 × 28 grid','13 months of 28 days · the 13th month split into 4 gateway weeks'],['364 days arranged in 4 triangle patterns','91 days per season'],['364 days arranged in 4 hexagon patterns','91 days per season'],['364 days arranged in 4 Flower of Life patterns','91 days per season'],["364 days arranged in 4 Metatron's Cube patterns",'each season 13 hexagons of 7 days'],["364 days arranged in a Metatron's Cube pattern of 13 months",'28 days each'],['364 days arranged in 4 square pyramid patterns','3D · 91 days per season'],['364 days arranged in 8 tetrahedron patterns','3D · each season 56 + 35 days'],['364 days arranged in a 3D tetrahedron pattern','12 layers']]};
 const gdescHTML=(n,i)=>{const d=(GDESC[n]||[])[i];if(!d)return'';return `<span class="gdt">${d[0]}</span>`+(d[1]?` <span class="gdn">(${d[1]})</span>`:'');};
+
+// ---- Part 4 boxes: each loops through its arrangements (from the line) while it is on screen,
+// with play/pause and "Sound on". Each arrangement plays its chord as it settles (a chord ladder:
+// 5 arrangements = A pentatonic, 7 = A major, 10 = 2 octaves of pentatonic; 03_Assets/Sounds/arr*).
+const LADDERS={5:['01_A','02_E','03_Fsharpm7','04_Dadd9','05_A69'].map(n=>'arr5_'+n),
+7:['01_A','02_E','03_Fsharpm','04_Bm7','05_Csharpm7','06_D6','07_Amaj13'].map(n=>'arr7_'+n),
+10:['01_A','02_E','03_Fsharpm7','04_Dadd9','05_Bm11','06_AonCsharp','07_E','08_Fsharpm9','09_Dmaj9','10_A69'].map(n=>'arr10_'+n)};
+const BOXES=[];
+function boxPlayer(card,hdr,count,go,isD3){
+const files=LADDERS[count]||[],ctl=document.createElement('span');ctl.className='gctl';
+ctl.innerHTML='<button class="gpp" aria-label="Pause">❚❚</button><button class="gsn" aria-pressed="false">Sound on</button>';hdr.appendChild(ctl);
+const pp=ctl.querySelector('.gpp'),sn=ctl.querySelector('.gsn'),vol=SCVolume.slider(),me={};sn.after(vol);BOXES.push(me);
+let playing=!BOXRM,want=0,held=0,settled=true,visible=false,sound=false,aud=null,last=performance.now();
+const setPlay=p=>{playing=p;pp.textContent=p?'❚❚':'▶';pp.setAttribute('aria-label',p?'Pause':'Play');held=0;};setPlay(playing);
+const fade=a=>{if(a.paused)return;a._f=1;const st=a.volume/8;const t=setInterval(()=>{a.volume=Math.max(0,a.volume-st);if(a.volume<=0){clearInterval(t);a.pause();a._f=0;}},40);};
+SCVolume.onChange(v=>{if(aud)aud.forEach(a=>{if(!a.paused&&!a._f)a.volume=.45*v;});});
+const play=k=>{if(!sound||!aud||!aud[k])return;aud.forEach((a,j)=>{if(j!==k)fade(a);});const a=aud[k];a._f=0;a.volume=.45*SCVolume.get();try{a.currentTime=0;}catch(e){}const r=a.play();if(r&&r.catch)r.catch(()=>{});};
+me.mute=()=>{if(!sound)return;sound=false;vol.hidden=true;sn.setAttribute('aria-pressed','false');sn.textContent='Sound on';if(aud)aud.forEach(fade);};
+sn.onclick=()=>{if(sound){me.mute();return;}BOXES.forEach(b=>b!==me&&b.mute());sound=true;vol.hidden=false;sn.setAttribute('aria-pressed','true');sn.textContent='Sound off';
+if(!aud)aud=files.map(f=>{const a=new Audio('/assets/sounds/'+f+'.m4a');a.preload='auto';return a;});if(settled)play(want);};
+pp.onclick=()=>setPlay(!playing);
+card.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){want=+b.dataset.i;settled=false;held=0;}});
+card.addEventListener('settle',e=>{if(e.detail!==want)return;settled=true;held=0;play(want);});
+card.querySelector('canvas').addEventListener('pointerdown',()=>{held=0;});
+if('IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(en=>{visible=en.isIntersecting;if(!visible&&sound&&aud)aud.forEach(fade);}),{threshold:.35}).observe(card);else visible=true;
+setInterval(()=>{const now=performance.now(),dt=now-last;last=now;if(!playing||!visible||!settled)return;held+=dt;
+if(held>=(isD3(want)?6500:3400)){want=(want+1)%count;settled=false;held=0;go(want);}},200);}
 const POLY={
 lw(wa,wb,d,da,db,e,t){const nA=wa>.02&&Math.abs(d-da)<=.03*da+.005,nB=wb>.02&&Math.abs(d-db)<=.03*db+.005,s=(x,a,b)=>Math.max(0,Math.min(1,(x-a)/(b-a)));if(nA&&nB)return wa*(1-e)+wb*e;if(nA)return wa*(1-s(t,0,.25));if(nB)return wb*s(t,.8,1);return 0;},
 offPoly(V,F,dl){const c=[0,0,0];V.forEach(v=>{c[0]+=v[0];c[1]+=v[1];c[2]+=v[2];});c[0]/=V.length;c[1]/=V.length;c[2]/=V.length;
@@ -132,8 +175,9 @@ const NUMS=[
 {k:'Line',pts:lineN(7),e:[1]},
 {k:'Hexagon',pts:[[0,0,0]].concat(hexAng.map(a=>ang(a,1))),e:[1]},
 {k:'Seed of Life',ol:1,pts:[[0,0,0]].concat(hexAng.map(a=>ang(a,1))),e:[1]},
+{k:'3 spokes',pts:[[0,0,0]].concat([90,210,330].flatMap(a=>[ang(a,1),ang(a,2)])),e:[1]},
 {k:'Octahedron',d3:1,pts:[[0,0,0],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],e:[1,Math.SQRT2]}]},
-{n:13,sub:'months in a year · weeks in a season',start:2,shapes:[
+{n:13,sub:'months in a year · weeks in a season',shapes:[
 {k:'Line',pts:lineN(13),e:[1]},
 {k:'Diamond',pts:flat([[0,0],[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[-1,-1],[1,-1],[2,0],[0,2],[-2,0],[0,-2]]),e:[1]},
 {k:'Star',pts:[[0,0,0]].concat(hexAng.map(a=>ang(a,1)),[0,60,120,180,240,300].map(a=>ang(a,S3))),e:[1]},
@@ -155,14 +199,15 @@ const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').m
 const host=document.getElementById('gcards');
 NUMS.forEach(N=>{
 const card=document.createElement('div');card.className='gcard';
-card.innerHTML=`<div class="ghdr"><b class="gov">${N.n}</b><span>${N.sub}</span></div><div class="gdesc" aria-live="polite"><div class="gdi"></div></div><canvas class="gcv" aria-label="Arrangements of ${N.n} circles"></canvas><div class="ghint"></div><div class="gbts">${N.shapes.map((s,i)=>`<button data-i="${i}" class="${i==(N.start||1)?'on':''}">${icon(s)}${s.k}</button>`).join('')}</div>`;
+card.innerHTML=`<div class="ghdr"><b class="gov">${N.n}</b><span>${N.sub}</span></div><div class="gdesc" aria-live="polite"><div class="gdi"></div></div><canvas class="gcv" aria-label="Arrangements of ${N.n} circles"></canvas><div class="ghint"></div><div class="gbts">${N.shapes.map((s,i)=>`<button data-i="${i}" class="${i==(N.start||0)?'on':''}">${icon(s)}${s.k}</button>`).join('')}</div>`;
 host.appendChild(card);
-const cv=card.querySelector('canvas'),ctx=cv.getContext('2d'),hint=card.querySelector('.ghint'),n=N.n,gd=card.querySelector('.gdesc');descSet(gd,gdescHTML(N.n,N.start||1),0);
-const S1=N.start||1;let FROM=S1,cur=S1,t0=0,dur=reduce?1:900,P=N.shapes[S1].pts.map(p=>p.slice()),ST=style(N.shapes[S1]),SC=0,yaw=0,pitch=0,auto=!reduce,drag=false,lx=0,ly=0,EW=N.shapes[S1].E.map(r=>r.slice()),A=null,B=null;
+const cv=card.querySelector('canvas'),ctx=cv.getContext('2d'),hint=card.querySelector('.ghint'),n=N.n,gd=card.querySelector('.gdesc');descFor(gd,N.n,N.start||0,0);
+const S1=N.start||0;let FROM=S1,cur=S1,t0=0,dur=reduce?1:900,P=N.shapes[S1].pts.map(p=>p.slice()),ST=style(N.shapes[S1]),SC=0,yaw=0,pitch=0,auto=!reduce,drag=false,lx=0,ly=0,EW=N.shapes[S1].E.map(r=>r.slice()),A=null,B=null;
 const target=i=>{const sh=N.shapes[i];return{pts:sh.pts,st:style(sh),sc:scaleFor(N,i,cv.clientWidth,cv.clientHeight),yaw:sh.d3?.6:0,pitch:sh.d3?.42:0,E:sh.E,d3:!!sh.d3};};
 function go(i){FROM=cur;A={pts:P.map(p=>p.slice()),st:{...ST},sc:SC,yaw,pitch,E:EW.map(r=>r.slice())};B=target(i);cur=i;t0=performance.now();auto=!reduce;
-card.querySelectorAll('.gbts button').forEach(b=>b.classList.toggle('on',+b.dataset.i==i));descSet(gd,gdescHTML(N.n,i),1);hint.textContent=B.d3?'Drag to rotate':'';cv.classList.toggle('rot',B.d3);}
+card.querySelectorAll('.gbts button').forEach(b=>b.classList.toggle('on',+b.dataset.i==i));descFor(gd,N.n,i,1);hint.textContent=B.d3?'Drag to rotate':'';cv.classList.toggle('rot',B.d3);}
 card.querySelector('.gbts').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i);});
+boxPlayer(card,card.querySelector('.ghdr'),N.shapes.length,go,i=>!!N.shapes[i].d3);
 cv.addEventListener('pointerdown',e=>{if(!N.shapes[cur].d3)return;drag=true;auto=false;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId);});
 cv.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-lx)*.012;pitch=Math.max(-1.3,Math.min(1.3,pitch+(e.clientY-ly)*.012));lx=e.clientX;ly=e.clientY;});
 cv.addEventListener('pointerup',()=>drag=false);cv.addEventListener('pointercancel',()=>drag=false);
@@ -172,7 +217,7 @@ if(cv.width!=Math.round(W*dpr)||cv.height!=Math.round(H*dpr)||!SC){cv.width=Math
 let TR=null;if(B){const t=Math.min(1,(now-t0)/dur),e=ease(t);TR={t,e,pts:B.pts,E:B.E};
 P=A.pts.map((p,i)=>p.map((c,j)=>c+(B.pts[i][j]-c)*e));
 ST={r:A.st.r+(B.st.r-A.st.r)*e,fill:A.st.fill+(B.st.fill-A.st.fill)*e,sph:A.st.sph+(B.st.sph-A.st.sph)*e,all:A.st.all+(B.st.all-A.st.all)*e};
-EW=A.E.map((r,i)=>r.map((v,j)=>v+(B.E[i][j]-v)*e));SC=A.sc+(B.sc-A.sc)*e;yaw=A.yaw+(B.yaw-A.yaw)*e;pitch=A.pitch+(B.pitch-A.pitch)*e;if(t>=1)B=null;}
+EW=A.E.map((r,i)=>r.map((v,j)=>v+(B.E[i][j]-v)*e));SC=A.sc+(B.sc-A.sc)*e;yaw=A.yaw+(B.yaw-A.yaw)*e;pitch=A.pitch+(B.pitch-A.pitch)*e;if(t>=1){B=null;card.dispatchEvent(new CustomEvent('settle',{detail:cur}));}}
 else if(N.shapes[cur].d3&&auto&&!drag)yaw+=.005;
 ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
 const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
@@ -214,6 +259,8 @@ const H1=[[0,0],[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]],TIPS=[[1,1],[2,-1],[1,-
 const Q4=[[-1,1],[1,1],[1,-1],[-1,-1]],SQ=[[0,1],[1,2],[2,3],[3,0]];
 function quadS(unit,d,ci){const pts=[],acc=[],L=unit.pts.length;Q4.forEach(q=>unit.pts.forEach((p,i)=>{pts.push([p[0]+q[0]*d/2,p[1]+q[1]*d/2,0]);acc.push(unit.acc[i]);}));return{pts,acc,xe:SQ.map(s=>[s[0]*L+ci,s[1]*L+ci])};}
 const hex7={pts:H1.map(p=>Pv(p[0],p[1])),acc:H1.map((p,i)=>i==0?1:0)};
+// 3 spokes: 1 centre + 3 spokes of 2 (up, lower left, lower right), copper centre
+const spoke7={pts:[[0,0]].concat([90,210,330].flatMap(a=>[1,2].map(k=>[k*Math.cos(a*Math.PI/180),k*Math.sin(a*Math.PI/180)]))),acc:[1,0,0,0,0,0,0]};
 const star13={pts:H1.concat(TIPS).map(p=>Pv(p[0],p[1])),acc:H1.concat(TIPS).map((p,i)=>i==0?1:0)};
 const met13={pts:[[0,0]].concat(H1.slice(1),H1.slice(1).map(d=>[2*d[0],2*d[1]])).map(p=>Pv(p[0],p[1])),acc:Array.from({length:13},(_,i)=>i==0?1:0)};
 const dia13=(()=>{const pts=[],acc=[];for(let x=-2;x<=2;x++)for(let y=-2;y<=2;y++)if(Math.abs(x)+Math.abs(y)<=2){pts.push([x,y]);acc.push(Math.abs(x)<=1&&Math.abs(y)<=1?1:0);}return{pts,acc};})();
@@ -229,7 +276,7 @@ function metHexS(){const D=3.2,dirs=[90,150,210,270,330,30].map(a=>[Math.cos(a*M
 const pts=[],acc=[],cen=[],xe=[];pos.forEach(p=>{cen.push(pts.length);H1.forEach((h,i)=>{const v=Pv(h[0],h[1]);pts.push([p[0]+v[0],p[1]+v[1],0]);acc.push(i==0?1:0);});});
 for(let i=0;i<13;i++)for(let j=i+1;j<13;j++)xe.push([cen[i],cen[j],1.5]);return{pts,acc,xe,metC:pos,metR:D/2,own:1};}
 const NUMS=[
-{n:28,sub:'4 × 7 · days in a month',start:0,shapes:[{k:'4 × 7 grid',...gridS(4,7)},{k:'Triangle',...tri28()},{k:'4 hexagons',...quadS(hex7,3.4,0)},{k:'4 octahedra',d3:1,...octS()}]},
+{n:28,sub:'4 × 7 · days in a month',start:0,shapes:[{k:'4 × 7 grid',...gridS(4,7)},{k:'Triangle',...tri28()},{k:'4 × 3 spokes',own:1,...quadS(spoke7,4.8,0)},{k:'4 hexagons',...quadS(hex7,3.4,0)},{k:'4 octahedra',d3:1,...octS()}]},
 {n:52,sub:'4 × 13 · weeks in a year',start:0,shapes:[{k:'4 × 13 grid',...gridS(4,13)},{k:'4 diamonds',...diaS()},{k:'4 stars',...quadS(star13,4.8,0)},{k:"4 Metatron's Cubes",grp:1,...quadS(met13,5.4,0)},{k:'4 cuboctahedra',d3:1,...cuboS()}]},
 {n:91,sub:'7 × 13 · days in a season',start:0,shapes:[{k:'7 × 13 grid',...gridS(7,13)},{k:'Triangle',...tri91()},{k:'Star of hexagons',...sohS()},{k:'Hexagon',...hex91()},{k:'Flower of Life',ol:1,...flowerS()},{k:'Metatron of 13 hexagons',...metHexS()},{k:'Square pyramid',d3:1,zoom:2.7,...pyrS()}]}];
 NUMS.forEach(N=>N.shapes.forEach(sh=>{sh.pts=sh.pts.map(p=>[p[0],p[1],p[2]||0]);const g0=sh.grp?sh.pts.map((p,i)=>Math.floor(i/13)):null;
@@ -256,12 +303,13 @@ NUMS.forEach(N=>{const start=N.start;
 const card=document.createElement('div');card.className='gcard prod';
 card.innerHTML=`<div class="ghdr"><b class="gov">${N.n}</b><span>${N.sub}</span></div><div class="gdesc" aria-live="polite"><div class="gdi"></div></div><canvas class="gcv" aria-label="Arrangements of ${N.n} circles"></canvas><div class="ghint"></div><div class="gbts">${N.shapes.map((s,i)=>`<button data-i="${i}" class="${i==start?'on':''}">${icon(s)}${s.k}</button>`).join('')}</div>`;
 host.appendChild(card);
-const cv=card.querySelector('canvas'),ctx=cv.getContext('2d'),hint=card.querySelector('.ghint'),n=N.n,gd=card.querySelector('.gdesc');descSet(gd,gdescHTML(N.n,start),0);
+const cv=card.querySelector('canvas'),ctx=cv.getContext('2d'),hint=card.querySelector('.ghint'),n=N.n,gd=card.querySelector('.gdesc');descFor(gd,N.n,start,0);
 let FROM=start,cur=start,t0=0,dur=reduce?1:1100,P0=N.shapes[start].pts.map(p=>p.slice()),AC=Float32Array.from(N.shapes[start].acc),ST=style(N.shapes[start]),SC=0,yaw=0,pitch=0,auto=!reduce,drag=false,lx=0,ly=0,EW=N.shapes[start].E.map(r=>Float32Array.from(r)),A=null,B=null;
 const target=i=>{const sh=N.shapes[i];return{pts:sh.pts,acc:sh.acc,st:style(sh),sc:scaleFor(N,i,cv.clientWidth,cv.clientHeight),yaw:sh.d3?.6:0,pitch:sh.d3?.42:0,E:sh.E,d3:!!sh.d3};};
 function go(i){FROM=cur;A={pts:P0.map(p=>p.slice()),acc:Float32Array.from(AC),st:{...ST},sc:SC,yaw,pitch,E:EW.map(r=>Float32Array.from(r))};B=target(i);cur=i;t0=performance.now();auto=!reduce;
-card.querySelectorAll('.gbts button').forEach(b=>b.classList.toggle('on',+b.dataset.i==i));descSet(gd,gdescHTML(N.n,i),1);hint.textContent=B.d3?'Drag to rotate':'';cv.classList.toggle('rot',B.d3);}
+card.querySelectorAll('.gbts button').forEach(b=>b.classList.toggle('on',+b.dataset.i==i));descFor(gd,N.n,i,1);hint.textContent=B.d3?'Drag to rotate':'';cv.classList.toggle('rot',B.d3);}
 card.querySelector('.gbts').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i);});
+boxPlayer(card,card.querySelector('.ghdr'),N.shapes.length,go,i=>!!N.shapes[i].d3);
 cv.addEventListener('pointerdown',e=>{if(!N.shapes[cur].d3)return;drag=true;auto=false;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId);});
 cv.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-lx)*.012;pitch=Math.max(-1.3,Math.min(1.3,pitch+(e.clientY-ly)*.012));lx=e.clientX;ly=e.clientY;});
 cv.addEventListener('pointerup',()=>drag=false);cv.addEventListener('pointercancel',()=>drag=false);
@@ -272,7 +320,7 @@ let TR=null;if(B){const t=Math.min(1,(now-t0)/dur),e=ease(t);TR={t,e,pts:B.pts,E
 P0=A.pts.map((p,i)=>p.map((c,j)=>c+(B.pts[i][j]-c)*e));for(let i=0;i<n;i++)AC[i]=A.acc[i]+(B.acc[i]-A.acc[i])*e;
 ST={r:A.st.r+(B.st.r-A.st.r)*e,fill:A.st.fill+(B.st.fill-A.st.fill)*e,sph:A.st.sph+(B.st.sph-A.st.sph)*e,all:A.st.all+(B.st.all-A.st.all)*e};
 for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)EW[i][j]=A.E[i][j]+(B.E[i][j]-A.E[i][j])*e;
-SC=A.sc+(B.sc-A.sc)*e;yaw=A.yaw+(B.yaw-A.yaw)*e;pitch=A.pitch+(B.pitch-A.pitch)*e;if(t>=1)B=null;}
+SC=A.sc+(B.sc-A.sc)*e;yaw=A.yaw+(B.yaw-A.yaw)*e;pitch=A.pitch+(B.pitch-A.pitch)*e;if(t>=1){B=null;card.dispatchEvent(new CustomEvent('settle',{detail:cur}));}}
 else if(N.shapes[cur].d3&&auto&&!drag)yaw+=.005;
 ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
 const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
@@ -384,15 +432,17 @@ function icon(sh){const order=sh.pts.map((p,i)=>i);let pts=sh.pts;if(sh.d3){pts=
 let mx=0,my=0;pts.forEach(p=>{mx=Math.max(mx,Math.abs(p[0]));my=Math.max(my,Math.abs(p[1]));});const r=(sh.ol?1:.5)*sh.g,sc=Math.min(20/(mx+r),13/(my+r));let s='<svg viewBox="-22 -15 44 30" aria-hidden="true">';
 order.forEach(i=>{const p=pts[i],c=rgb(colAt(sh,i));s+=sh.ol?`<circle cx="${(p[0]*sc).toFixed(1)}" cy="${(-p[1]*sc).toFixed(1)}" r="${(r*sc).toFixed(2)}" fill="none" stroke="${c}" stroke-width=".3"/>`:`<circle cx="${(p[0]*sc).toFixed(1)}" cy="${(-p[1]*sc).toFixed(1)}" r="${(sc*r*.92).toFixed(2)}" fill="${c}"/>`;});return s+'</svg>';}
 const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
-const card=document.createElement('div');card.className='card';const start=7;
+window.__N=N;window.__scaleFor=scaleFor;
+// make364(host, start): 1 interactive 364 box. Part 4 has one; the Overview (Part 1) mounts its own.
+function make364(host,start){let LASTQ=null;const card=document.createElement('div');card.className='card';
 card.innerHTML=`<div class="hdr"><b class="ov">364</b><span>${N.sub}</span></div><div class="gdesc" aria-live="polite"><div class="gdi"></div></div><canvas class="cv" aria-label="Arrangements of 364 circles"></canvas><div class="key">${['Spring','Summer','Autumn','Winter'].map((s,i)=>`<span><i style="background:${rgb(SC4[i])}"></i>${s}</span>`).join('')}</div><div class="hint">Drag to rotate</div><div class="bts">${N.shapes.map((s,i)=>`<button data-i="${i}" class="${i==start?'on':''}">${icon(s)}${s.k}</button>`).join('')}</div>`;
-document.getElementById('cards364').appendChild(card);
+host.appendChild(card);
 const cv=card.querySelector('canvas'),ctx=cv.getContext('2d'),hint=card.querySelector('.hint');cv.classList.add('rot');
 const colOf=sh=>sh.pts.map((p,i)=>colAt(sh,i)),dkOf=sh=>sh.se.map(s=>DK4[s]),dotOf=sh=>sh.se.map(s=>SC4[OPP[s]]);
 const S0=N.shapes[start];setButtons(start);
-let cur=start,t0=0,dur=1500,P0=S0.pts.map(p=>p.slice()),COL=colOf(S0),DKC=dkOf(S0).map(c=>c.slice()),DOTC=dotOf(S0).map(c=>c.slice()),ST=style(S0),SCL=0,yaw=.5,pitch=.55,auto=true,drag=false,lx=0,ly=0,EW=new Map(S0.E),OCT=N.shapes[IT].oct,A=null,B=null,WIN=null,OCTW=[0,1],RIG=null,queued=null,FROM=start;
+let cur=start,t0=0,dur=1500,P0=S0.pts.map(p=>p.slice()),COL=colOf(S0),DKC=dkOf(S0).map(c=>c.slice()),DOTC=dotOf(S0).map(c=>c.slice()),ST=style(S0),SCL=0,yaw=S0.d3?.5:0,pitch=S0.d3?.55:0,auto=true,drag=false,lx=0,ly=0,EW=new Map(S0.E),OCT=N.shapes[IT].oct,A=null,B=null,WIN=null,OCTW=[0,1],RIG=null,queued=null,FROM=start;
 const target=i=>{const sh=N.shapes[i];return{pts:sh.pts,col:colOf(sh),dk:dkOf(sh),dot:dotOf(sh),st:style(sh),sc:scaleFor(i,cv.clientWidth,cv.clientHeight),yaw:sh.d3?.5:0,pitch:sh.d3?.55:0,E:sh.E,d3:!!sh.d3};};
-function setButtons(i){{const el=card.querySelector('.gdesc');if(el)descSet(el,gdescHTML(364,i),1);}card.querySelectorAll('.bts button').forEach(b=>b.classList.toggle('on',+b.dataset.i==i));const d=!!N.shapes[i].d3;hint.textContent=d?'Drag to rotate':'';cv.classList.toggle('rot',d);}
+function setButtons(i){{const el=card.querySelector('.gdesc');if(el)descFor(el,364,i,1);}card.querySelectorAll('.bts button').forEach(b=>b.classList.toggle('on',+b.dataset.i==i));const d=!!N.shapes[i].d3;hint.textContent=d?'Drag to rotate':'';cv.classList.toggle('rot',d);}
 function go(i,fromQueue){if(!fromQueue)queued=null;
 if(i==cur&&!B)return;
 if(i==IT&&cur!=I8){queued=IT;i=I8;}
@@ -444,7 +494,7 @@ COL[i]=L3(A.col[i],B.col[i],ei);DKC[i]=L3(A.dk[i],B.dk[i],ei);DOTC[i]=L3(A.dot[i
 const ks=['r','g','fill','sph','cross','ground','met'],s={};ks.forEach(x=>s[x]=A.st[x]+(B.st[x]-A.st[x])*e);const eo=ease(sub(t,OCTW));s.oct=A.st.oct+(B.st.oct-A.st.oct)*eo;ST=s;
 EW=new Map();B.keys.forEach(kk=>{const a=A.E.get(kk)||0,b=B.E.get(kk)||0;let ee=e;if(WIN){const i=Math.floor(kk/n),j=kk%n;ee=Math.min(ease(sub(t,WIN[i])),ease(sub(t,WIN[j])));}const v=a*(1-ee)+b*ee;if(v>.02)EW.set(kk,v);});
 SCL=A.sc+(B.sc-A.sc)*e;if(!drag){yaw=A.yaw+(B.yaw-A.yaw)*e;pitch=A.pitch+(B.pitch-A.pitch)*e;}
-if(t>=1){B=null;RIG=null;WIN=null;const sh=N.shapes[cur];EW=new Map(sh.E);P0=sh.pts.map(p=>p.slice());COL=colOf(sh);DKC=dkOf(sh).map(c=>c.slice());DOTC=dotOf(sh).map(c=>c.slice());ST=style(sh);
+if(t>=1){B=null;RIG=null;WIN=null;card.dispatchEvent(new CustomEvent('settle',{detail:cur}));const sh=N.shapes[cur];EW=new Map(sh.E);P0=sh.pts.map(p=>p.slice());COL=colOf(sh);DKC=dkOf(sh).map(c=>c.slice());DOTC=dotOf(sh).map(c=>c.slice());ST=style(sh);
 if(queued!=null){const q=queued;queued=null;setTimeout(()=>go(q,true),250);}}}
 if(N.shapes[cur].d3&&auto&&!drag)yaw+=.003;
 ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
@@ -457,7 +507,7 @@ if(ST.ground>.01){const gy=GY-.5,R=RG;ctx.strokeStyle=`rgba(${XB},${.6*ST.ground
 [[[-R-1,gy,0],[R+1,gy,0]],[[0,gy,-R-1],[0,gy,R+1]]].forEach(l=>{const a=pr(l[0]),b=pr(l[1]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();});}
 drawPolys(pr,false);
 const q=P0.map((p,i)=>{const r=pr(p);return{X:r[0],Y:r[1],d:r[2],i}});
-const rr=Math.max(.5,SCL*ST.r*.95);
+const rr=Math.max(.5,SCL*ST.r*.95);LASTQ={q,rr,col:COL,W,H,cur};
 q.slice().sort((a,b)=>a.d-b.d).forEach(p=>{const col=rgb(COL[p.i]);ctx.beginPath();ctx.arc(p.X,p.Y,rr,0,Math.PI*2);
 if(ST.fill>.01){ctx.globalAlpha=ST.fill;ctx.fillStyle=col;ctx.fill();ctx.globalAlpha=1;}
 if(ST.sph>.01){const g=ctx.createRadialGradient(p.X-rr*.3,p.Y-rr*.35,0,p.X,p.Y,rr*1.04);g.addColorStop(0,'rgba(255,255,255,.08)');g.addColorStop(.45,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.55)');ctx.globalAlpha=ST.sph*ST.fill;ctx.fillStyle=g;ctx.fill();ctx.globalAlpha=1;}
@@ -475,11 +525,19 @@ if(ST.oct>.01){ctx.strokeStyle=`rgba(${MOON},${(.9*ST.oct).toFixed(3)})`;ctx.lin
 ctx.setLineDash([]);const dr=Math.max(1.1,SCL*ST.r*.12);q.forEach(p=>{ctx.fillStyle=rgb(DOTC[p.i]);ctx.beginPath();ctx.arc(p.X,p.Y,dr,0,Math.PI*2);ctx.fill();});}
 function frame(now){try{step(now);}catch(err){console.error(err);B=null;RIG=null;WIN=null;}requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
+return{card,go:i=>go(i),spheres:()=>LASTQ};}
+window.__make364=make364;
+{const b=make364(document.getElementById('cards364'),0);boxPlayer(b.card,b.card.querySelector('.hdr'),N.shapes.length,b.go,i=>!!N.shapes[i].d3);}
 })();
 
 const tabs=[...document.querySelectorAll('.tabs button')];
-const show=n=>{tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.p==n));['1','2','3'].forEach(i=>document.getElementById('p'+i).hidden=i!=n);window.scrollTo(0,0);try{history.replaceState(null,'','#part-'+n)}catch(e){}};
+// Part anchors: #overview, #choices, #numbers, #arrangements. The older #part-1…3 (before the Overview existed) keep their old meaning.
+const HASH={overview:'1',choices:'2',numbers:'3',arrangements:'4','part-1':'2','part-2':'3','part-3':'4','part-4':'4'},NAME=['','overview','choices','numbers','arrangements'];
+const show=n=>{n=String(n);tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.p==n));['1','2','3','4'].forEach(i=>document.getElementById('p'+i).hidden=i!=n);window.scrollTo(0,0);try{history.replaceState(null,'','#'+NAME[n])}catch(e){}document.dispatchEvent(new CustomEvent('partshown',{detail:n}));};
+window.__showPart=show;
+const fromHash=()=>HASH[location.hash.slice(1)];
+addEventListener('hashchange',()=>{const n=fromHash();if(n)show(n);});
 tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.p)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
-const h=(location.hash.match(/part-(\d)/)||[])[1];if(h)show(h);
+const h=fromHash();if(h)show(h);
 }

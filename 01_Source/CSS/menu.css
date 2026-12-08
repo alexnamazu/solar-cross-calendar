@@ -36,3 +36,6 @@
 .sc-sections a::after{content:"›";color:var(--cross-silver-blue);font-size:15px;line-height:1}
 .sc-sections a:hover{background:rgba(169,188,208,.22);border-color:var(--cross-silver-blue);color:var(--ink)}
 .sc-sections a:focus-visible{outline:2px solid var(--cross-silver-blue);outline-offset:2px}
+/* Volume slider beside each "Sound on" button (volume.js), shown while sound is on */
+.sc-vol{width:84px;height:18px;margin:0 2px;accent-color:#A9BCD0;cursor:pointer;vertical-align:middle;flex:none}
+.sc-vol[hidden]{display:none}
